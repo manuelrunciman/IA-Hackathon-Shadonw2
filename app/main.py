@@ -16,6 +16,7 @@ from streamlit_folium import st_folium
 
 from config import EJEMPLO_JSON
 from consulta import celda, hora_corta, nivel, utc_a_lima
+import avisos
 import boletin
 import mapa
 import servicio
@@ -592,6 +593,22 @@ def mostrar_mapa_interactivo(p, i_hora, static, lugares, punto_a, punto_b, mas_f
             st.rerun()
 
 
+def mostrar_bloque_aviso(datos_aviso, usuario, idioma, clave_estado):
+    """Botón '📢 Generar aviso' con texto listo para copiar y compartir por WhatsApp (T24)."""
+    if st.button(textos.texto("aviso_boton", idioma), key=f"btn_{clave_estado}", width="stretch"):
+        st.session_state[clave_estado] = avisos.aviso(datos_aviso, usuario, idioma)
+
+    texto_aviso = st.session_state.get(clave_estado)
+    if texto_aviso:
+        st.caption(textos.texto("aviso_copiar_ayuda", idioma))
+        st.code(texto_aviso, language=None, wrap_lines=True)
+        st.link_button(
+            textos.texto("aviso_whatsapp", idioma),
+            boletin.enlace_whatsapp(texto_aviso),
+            width="stretch",
+        )
+
+
 def mostrar_modo_ejemplo(error_archivo, idioma):
     """Pantalla completa en modo de ejemplo (app/ejemplo.json) cuando faltan pesos o static.npz."""
     st.warning(textos.texto("modo_ejemplo_aviso", idioma, error=error_archivo), icon="⚠️")
@@ -628,6 +645,7 @@ def mostrar_modo_ejemplo(error_archivo, idioma):
         f"<div class='frase-resumen'>{html.escape(textos.resumen_comparacion(resp, idioma))}</div>",
         unsafe_allow_html=True,
     )
+    mostrar_bloque_aviso(resp, "ganadero", idioma, "aviso_ejemplo")
     st.caption(textos.texto("modo_ejemplo_nota", idioma))
 
 
@@ -734,6 +752,7 @@ def main():
             f"<div class='frase-resumen'>{html.escape(textos.resumen_comparacion(resp, idioma))}</div>",
             unsafe_allow_html=True,
         )
+        mostrar_bloque_aviso(resp, "ganadero", idioma, "aviso_ganadero")
 
         # 3) Mapa interactivo (T07 / RF-03 / RF-04) y detalles
         mas_frio = servicio.punto_mas_frio(p, i_hora, static)
@@ -816,6 +835,7 @@ def main():
             boletin.enlace_whatsapp(texto_bol),
             width="stretch",
         )
+        mostrar_bloque_aviso({"provincia": prov, "filas": filas}, "municipalidad", idioma, "aviso_muni")
         with st.expander(textos.texto("muni_texto_radio", idioma)):
             st.text(texto_bol)
 

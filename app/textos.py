@@ -91,6 +91,9 @@ TEXTOS = {
         "mapa_punto_tocado": "Mapa ({lat:.3f}, {lon:.3f})",
         "mapa_activo_aviso": "📍 {etiqueta} elegido tocando el mapa: {lat:.3f}, {lon:.3f}",
         "mapa_limpiar": "↩️ Volver a lugares de la lista",
+        "aviso_boton": "📢 Generar aviso",
+        "aviso_copiar_ayuda": "Toca el ícono de copiar en la esquina derecha o compártelo por WhatsApp:",
+        "aviso_whatsapp": "📲 Compartir aviso por WhatsApp",
     },
     # PENDIENTE DE REVISIÓN (T25 · validar con hablante de quechua ancashino)
     "qu": {
@@ -160,6 +163,9 @@ TEXTOS = {
         "mapa_punto_tocado": "Mapa ({lat:.3f}, {lon:.3f})",                    # PENDIENTE DE REVISIÓN
         "mapa_activo_aviso": "📍 {etiqueta} mapachaw akrasqa: {lat:.3f}, {lon:.3f}",  # PENDIENTE DE REVISIÓN
         "mapa_limpiar": "↩️ Listamanta yapay akray",                           # PENDIENTE DE REVISIÓN
+        "aviso_boton": "📢 Willakuyta ruray",                                  # PENDIENTE DE REVISIÓN
+        "aviso_copiar_ayuda": "Qillqata kupyay utaq WhatsAppman apachiy:",     # PENDIENTE DE REVISIÓN
+        "aviso_whatsapp": "📲 Willakuyta WhatsAppman apachiy",                 # PENDIENTE DE REVISIÓN
     },
 }
 
