@@ -9,6 +9,8 @@ Link a los pesos (solo si no están en esta carpeta): [pegar link]
 
 ## Modelo actual
 
-`model_final.pt` (19.6 MB): modelo de Gracia, **score público 0.49423** (26 nov). 3 semillas (0, 1, 2) de la CNN con bloques dilatados
-(ancho 96, ventana GFS de horas t−2, t−1, t), entrenadas con todos los datos (feb–jun). Incluye la normalización (MU, SD, CLIM, ...).
-Lo carga `app/modelo.py` (`cargar`), que promedia las 3 redes igual que el notebook `train/submission_notebook.ipynb`.
+`model_final.pt` (44.6 MB): **ensamble de 7 redes, score público 0.49704** (30 nov), el mismo de la submission.
+- 3 redes de Gracia (semillas 0, 1, 2; antes 0.49423 solas).
+- 4 redes entrenadas en notebooks de CPU en paralelo con todos los datos (feb–jun): s10, s11 (weight_decay 1e-4) y s20, s21 (1e-2).
+CNN con bloques dilatados (ancho 96, ventana GFS t−2, t−1, t). Todas comparten la misma normalización (MU, SD, CLIM, ...).
+`app/modelo.py` (`cargar`) promedia las 7 redes, igual que la submission. Se unieron con `train/ensamblar.py`.
