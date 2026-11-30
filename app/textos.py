@@ -81,6 +81,16 @@ TEXTOS = {
         "muni_descargar": "⬇️ Descargar boletín (PNG)",
         "muni_whatsapp": "📲 Enviar por WhatsApp",
         "muni_texto_radio": "📻 Texto del boletín (radio o perifoneo)",
+        "mapa_titulo": "Mapa de temperatura",
+        "mapa_ayuda": "Toca el mapa para elegir A o B. Alterna con GFS 27 km para ver el detalle de 3 km.",
+        "mapa_capa_modelo": "Nuestro modelo 3 km",
+        "mapa_capa_gfs": "GFS 27 km",
+        "mapa_tocar_a": "📍 Tocar → Lugar A",
+        "mapa_tocar_b": "📍 Tocar → Lugar B",
+        "mapa_mas_frio": "Más frío",
+        "mapa_punto_tocado": "Mapa ({lat:.3f}, {lon:.3f})",
+        "mapa_activo_aviso": "📍 {etiqueta} elegido tocando el mapa: {lat:.3f}, {lon:.3f}",
+        "mapa_limpiar": "↩️ Volver a lugares de la lista",
     },
     # PENDIENTE DE REVISIÓN (T25 · validar con hablante de quechua ancashino)
     "qu": {
@@ -140,6 +150,16 @@ TEXTOS = {
         "muni_descargar": "⬇️ Willakuyta urquy (PNG)",                         # PENDIENTE DE REVISIÓN
         "muni_whatsapp": "📲 WhatsAppman apachiy",                             # PENDIENTE DE REVISIÓN
         "muni_texto_radio": "📻 Radiopaq qillqasqa willakuy",                  # PENDIENTE DE REVISIÓN
+        "mapa_titulo": "Chiri mapa",                                           # PENDIENTE DE REVISIÓN
+        "mapa_ayuda": "Mapata yatay A o B akranaykipaq. 3 km wan 27 km rikay.",  # PENDIENTE DE REVISIÓN
+        "mapa_capa_modelo": "Modelo 3 km",                                     # PENDIENTE DE REVISIÓN
+        "mapa_capa_gfs": "GFS 27 km",                                          # PENDIENTE DE REVISIÓN
+        "mapa_tocar_a": "📍 Yatay → Sitiu A",                                  # PENDIENTE DE REVISIÓN
+        "mapa_tocar_b": "📍 Yatay → Sitiu B",                                  # PENDIENTE DE REVISIÓN
+        "mapa_mas_frio": "Aswan chiri",                                        # PENDIENTE DE REVISIÓN
+        "mapa_punto_tocado": "Mapa ({lat:.3f}, {lon:.3f})",                    # PENDIENTE DE REVISIÓN
+        "mapa_activo_aviso": "📍 {etiqueta} mapachaw akrasqa: {lat:.3f}, {lon:.3f}",  # PENDIENTE DE REVISIÓN
+        "mapa_limpiar": "↩️ Listamanta yapay akray",                           # PENDIENTE DE REVISIÓN
     },
 }
 

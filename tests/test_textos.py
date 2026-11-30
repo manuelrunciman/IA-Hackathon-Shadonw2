@@ -137,14 +137,18 @@ def test_app_arranca_en_modo_real_con_pronostico_sintetico(monkeypatch):
         "dem": np.linspace(1500, 5500, 70 * 35).reshape(70, 35).astype(np.float32),
         "wrf_lats": lats,
         "wrf_lons": lons,
+        "gfs_lats": np.round(np.arange(-7.25, -11.25 - 1e-9, -0.25), 2),
+        "gfs_lons": np.round(np.arange(-79.0, -76.0 + 1e-9, 0.25), 2),
     }
     Y = np.full((24, 70, 35, 4), 280.0, dtype=np.float32)
     Y[10, :, :, 1] = 272.15  # -1.0 °C (helada) a las 10 UTC (5 a. m. Lima)
+    X = np.full((24, 17, 13, 4), 278.0, dtype=np.float32)
     pron_falso = servicio.Pronostico(
         Y=Y,
         times=TIMES,
         retrieved_at_utc=datetime(2026, 12, 1, 0, tzinfo=timezone.utc),
         model_version="test-v1",
+        X=X,
     )
 
     monkeypatch.setattr(servicio, "cargar_static", lambda *a, **kw: static_falso)
@@ -155,6 +159,10 @@ def test_app_arranca_en_modo_real_con_pronostico_sintetico(monkeypatch):
     assert not at.exception
     assert len(at.tabs) == 2
     assert any("HELADA" in m.value for m in at.markdown)
+    # Alternar capa del mapa a GFS 27 km
+    at.radio(key="capa_mapa_ui").set_value("gfs").run(timeout=20)
+    assert not at.exception
+    assert any("GFS 27 km" in m.value for m in at.markdown)
     # Probar cambio a Runasimi en modo real
     at.radio(key="idioma_ui").set_value("qu").run(timeout=20)
     assert not at.exception

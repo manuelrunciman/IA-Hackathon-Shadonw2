@@ -12,10 +12,12 @@ import html
 import json
 
 import streamlit as st
+from streamlit_folium import st_folium
 
 from config import EJEMPLO_JSON
 from consulta import celda, hora_corta, nivel, utc_a_lima
 import boletin
+import mapa
 import servicio
 import textos
 
@@ -434,8 +436,12 @@ def mostrar_tarjeta_punto(p, idioma):
     )
 
 
+def _limpiar_punto_mapa(clave):
+    st.session_state.pop(clave, None)
+
+
 def elegir_dos_lugares(lugares, idioma):
-    """Selección por nombre (app/lugares.json) con opción de coordenadas en segundo plano."""
+    """Selección por nombre (app/lugares.json), toque en el mapa o coordenadas en segundo plano."""
     pos = {x["nombre"]: k for k, x in enumerate(lugares)}
     etiquetas = [textos.formatear_lugar(x) for x in lugares]
 
@@ -445,6 +451,8 @@ def elegir_dos_lugares(lugares, idioma):
         index=pos.get("Huaraz", 0),
         format_func=etiquetas.__getitem__,
         key="sel_lugar_a",
+        on_change=_limpiar_punto_mapa,
+        args=("mapa_a",),
     )
     ib = st.selectbox(
         textos.texto("lugar_b", idioma),
@@ -452,10 +460,29 @@ def elegir_dos_lugares(lugares, idioma):
         index=pos.get("Recuay", min(1, len(lugares) - 1)),
         format_func=etiquetas.__getitem__,
         key="sel_lugar_b",
+        on_change=_limpiar_punto_mapa,
+        args=("mapa_b",),
     )
 
     a_lat, a_lon, a_nom = lugares[ia]["lat"], lugares[ia]["lon"], lugares[ia]["nombre"]
     b_lat, b_lon, b_nom = lugares[ib]["lat"], lugares[ib]["lon"], lugares[ib]["nombre"]
+
+    # Si el usuario tocó el mapa para elegir A o B, se usa ese punto y se indica claramente
+    mapa_a = st.session_state.get("mapa_a")
+    mapa_b = st.session_state.get("mapa_b")
+    if mapa_a is not None:
+        a_lat, a_lon = mapa_a
+        a_nom = textos.texto("mapa_punto_tocado", idioma, lat=a_lat, lon=a_lon)
+        st.caption(textos.texto("mapa_activo_aviso", idioma, etiqueta=textos.texto("lugar_a", idioma), lat=a_lat, lon=a_lon))
+    if mapa_b is not None:
+        b_lat, b_lon = mapa_b
+        b_nom = textos.texto("mapa_punto_tocado", idioma, lat=b_lat, lon=b_lon)
+        st.caption(textos.texto("mapa_activo_aviso", idioma, etiqueta=textos.texto("lugar_b", idioma), lat=b_lat, lon=b_lon))
+    if mapa_a is not None or mapa_b is not None:
+        if st.button(textos.texto("mapa_limpiar", idioma), key="btn_limpiar_mapa", width="stretch"):
+            st.session_state.pop("mapa_a", None)
+            st.session_state.pop("mapa_b", None)
+            st.rerun()
 
     with st.expander(textos.texto("usar_coordenadas", idioma), expanded=False):
         if st.checkbox(f"{textos.texto('lugar_a', idioma)} (lat/lon)", key="coord_a_on"):
@@ -474,6 +501,95 @@ def elegir_dos_lugares(lugares, idioma):
             b_nom = textos.texto("punto_coords", idioma, lat=b_lat, lon=b_lon)
 
     return (a_lat, a_lon, a_nom), (b_lat, b_lon, b_nom)
+
+
+def mostrar_mapa_interactivo(p, i_hora, static, lugares, punto_a, punto_b, mas_frio, idioma):
+    """Mapa Folium interactivo: 3 km vs GFS 27 km con misma escala °C y selección al tocar."""
+    st.markdown(
+        f"<div class='seccion-titulo'>🗺️ {html.escape(textos.texto('mapa_titulo', idioma))}</div>",
+        unsafe_allow_html=True,
+    )
+    st.caption(textos.texto("mapa_ayuda", idioma))
+
+    tiene_gfs = (
+        getattr(p, "X", None) is not None
+        and "gfs_lats" in static
+        and "gfs_lons" in static
+    )
+    if tiene_gfs:
+        capa = st.radio(
+            "Capa",
+            options=["modelo", "gfs"],
+            format_func=lambda k: textos.texto("mapa_capa_modelo" if k == "modelo" else "mapa_capa_gfs", idioma),
+            horizontal=True,
+            label_visibility="collapsed",
+            key="capa_mapa_ui",
+        )
+    else:
+        capa = "modelo"
+
+    destino_clic = st.radio(
+        "Al tocar el mapa",
+        options=["A", "B"],
+        format_func=lambda k: textos.texto("mapa_tocar_a" if k == "A" else "mapa_tocar_b", idioma),
+        horizontal=True,
+        label_visibility="collapsed",
+        key="destino_clic_mapa",
+    )
+
+    t_wrf_k = p.Y[i_hora, ..., 1]
+    t_gfs_sub = lats_gfs = lons_gfs = None
+    if tiene_gfs:
+        t_gfs_sub, lats_gfs, lons_gfs = mapa.recortar_gfs_a_zona(
+            p.X[i_hora, ..., 1],
+            static["gfs_lats"],
+            static["gfs_lons"],
+            static["wrf_lats"],
+            static["wrf_lons"],
+        )
+
+    vmin, vmax = mapa.escala_compartida(t_wrf_k, t_gfs_sub)
+
+    if capa == "gfs" and t_gfs_sub is not None:
+        temp_k, lats, lons, fila0_sur = t_gfs_sub, lats_gfs, lons_gfs, False
+        titulo_capa = textos.texto("mapa_capa_gfs", idioma)
+    else:
+        temp_k, lats, lons, fila0_sur = t_wrf_k, static["wrf_lats"], static["wrf_lons"], True
+        titulo_capa = textos.texto("mapa_capa_modelo", idioma)
+
+    st.markdown(mapa.leyenda_html(vmin, vmax, titulo_capa), unsafe_allow_html=True)
+
+    m = mapa.construir_mapa(
+        temp_k,
+        lats,
+        lons,
+        vmin,
+        vmax,
+        fila0_es_sur=fila0_sur,
+        titulo_capa=titulo_capa,
+        lugares=lugares,
+        punto_a=punto_a,
+        punto_b=punto_b,
+        mas_frio=mas_frio,
+        etiqueta_mas_frio=textos.texto("mapa_mas_frio", idioma),
+    )
+
+    out = st_folium(
+        m,
+        use_container_width=True,
+        height=370,
+        returned_objects=["last_clicked"],
+        key="mapa_temperatura",
+    )
+    if out and out.get("last_clicked"):
+        clic = (
+            round(float(out["last_clicked"]["lat"]), 4),
+            round(float(out["last_clicked"]["lng"]), 4),
+        )
+        if clic != st.session_state.get("ultimo_clic_mapa"):
+            st.session_state["ultimo_clic_mapa"] = clic
+            st.session_state[f"mapa_{destino_clic.lower()}"] = clic
+            st.rerun()
 
 
 def mostrar_modo_ejemplo(error_archivo, idioma):
@@ -619,8 +735,20 @@ def main():
             unsafe_allow_html=True,
         )
 
-        # 3) Detalles y transparencia (RF-03, RF-05)
-        lat_f, lon_f, tmin, alt = servicio.punto_mas_frio(p, i_hora, static)
+        # 3) Mapa interactivo (T07 / RF-03 / RF-04) y detalles
+        mas_frio = servicio.punto_mas_frio(p, i_hora, static)
+        mostrar_mapa_interactivo(
+            p,
+            i_hora,
+            static,
+            lugares,
+            (a_lat, a_lon, a_nom),
+            (b_lat, b_lon, b_nom),
+            mas_frio,
+            idioma,
+        )
+
+        lat_f, lon_f, tmin, alt = mas_frio
         with st.expander(textos.texto("mas_detalles", idioma)):
             st.markdown("- " + textos.texto("detalle_mas_frio_mapa", idioma, t=tmin, alt=alt, lat=lat_f, lon=lon_f))
             st.markdown("- " + textos.texto("detalle_semaforo", idioma))
