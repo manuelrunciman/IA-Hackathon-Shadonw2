@@ -1,32 +1,326 @@
 """
-shadonw · Interfaz (Streamlit): ¿dónde hará más frío, en A o en B?
+shadonw · Interfaz mobile-first (Streamlit): ¿Dónde hará más frío esta noche y a qué hora?
 
     streamlit run app/main.py
 
-Con data/static.npz y models/model_final.pt usa el GFS actual + nuestro modelo (T06).
-Si faltan, muestra app/ejemplo.json para poder avanzar la pantalla sin modelo.
-Pensada para celular: todo en una columna, números grandes, semáforo y frases cortas.
+Pensada para celular sencillo (360 px de ancho), contraste alto al sol, números grandes,
+semáforo con color + texto (accesible e imprimible) e interruptor Castellano / Runasimi.
+Con data/static.npz y models/model_final.pt (o SHADONW_PESOS) usa GFS actual + nuestro modelo.
+Si faltan, entra en modo de ejemplo con app/ejemplo.json.
 """
+import html
 import json
 
 import streamlit as st
 
 from config import EJEMPLO_JSON
-from consulta import NIVELES, dia_dicho, hora_corta, hora_dicha, resumen, utc_a_lima
+from consulta import celda, hora_corta, nivel, utc_a_lima
 import boletin
 import servicio
+import textos
 
-st.set_page_config(page_title="shadonw · ¿Dónde hará más frío?", page_icon="❄️", layout="centered")
-st.markdown("""<style>
-.tarjeta {border-radius: 14px; padding: 14px 16px; margin-bottom: 8px; border: 1px solid rgba(128,128,128,.35);}
-.tarjeta .lugar {font-size: 1.05rem; opacity: .85;}
-.tarjeta .temp {font-size: 2.6rem; font-weight: 700; line-height: 1.1;}
-.tarjeta .nivel {font-size: 1.05rem;}
-.frase {font-size: 1.35rem; font-weight: 600; margin: 6px 0 14px;}
-</style>""", unsafe_allow_html=True)
+st.set_page_config(
+    page_title="shadonw · ¿Dónde hará más frío?",
+    page_icon="❄️",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
 
-st.title("❄️ ¿Dónde hará más frío?")
-st.caption("Pronóstico de temperatura a 3 km para el Callejón de Huaylas y la Cordillera Blanca.")
+CSS_ANDINO = """
+<style>
+:root {
+  --nieve: #F7F5F0;
+  --tarjeta: #FFFFFF;
+  --tierra-suave: #EDE8DF;
+  --tierra: #8C4A2F;
+  --cielo: #1B4D7A;
+  --cielo-suave: #E7F0F7;
+  --piedra: #1C1917;
+  --piedra-media: #4B463F;
+  --borde: #D6CFC2;
+}
+
+/* Diseño mobile-first limpio y sin desbordamiento en 360 px */
+html, body, [data-testid="stAppViewContainer"] {
+  background-color: var(--nieve);
+  color: var(--piedra);
+  overflow-x: hidden;
+}
+[data-testid="stHeader"] {
+  background: transparent;
+  height: 2rem;
+}
+[data-testid="stDeployButton"] {
+  display: none !important;
+}
+[data-testid="stMainBlockContainer"] {
+  max-width: 480px;
+  padding-top: 1.4rem !important;
+  padding-bottom: 2.5rem !important;
+  padding-left: 0.85rem !important;
+  padding-right: 0.85rem !important;
+}
+
+/* Franja sobria con identidad andina (tierra, cielo, nieve) */
+.franja-andina {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8C4A2F 0%, #8C4A2F 34%, #1B4D7A 34%, #1B4D7A 72%, #CBDCEB 72%, #CBDCEB 100%);
+  margin-bottom: 0.65rem;
+}
+.encabezado-titulo {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--piedra);
+  margin: 0 0 0.2rem 0;
+  letter-spacing: -0.02em;
+}
+.encabezado-sub {
+  font-size: 0.92rem;
+  color: var(--piedra-media);
+  margin: 0 0 0.7rem 0;
+  line-height: 1.3;
+}
+.nota-idioma {
+  background: #FFF7E6;
+  border: 1px solid #D97706;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  color: #78350F;
+  margin-bottom: 0.6rem;
+}
+
+/* Interruptor de idioma grande y fácil de tocar */
+div[role="radiogroup"] {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  width: 100%;
+  margin-bottom: 0.25rem;
+}
+div[role="radiogroup"] > label {
+  flex: 1 1 0;
+  justify-content: center;
+  background: var(--tarjeta);
+  border: 1.5px solid var(--borde);
+  border-radius: 12px;
+  padding: 8px 10px !important;
+  min-height: 44px;
+  margin: 0 !important;
+  cursor: pointer;
+}
+div[role="radiogroup"] > label:has(input:checked) {
+  background: var(--cielo);
+  border-color: var(--cielo);
+  color: #FFFFFF !important;
+}
+div[role="radiogroup"] > label:has(input:checked) p {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* Pestañas grandes y legibles en 360 px */
+button[data-baseweb="tab"] {
+  flex: 1 1 0;
+  min-height: 46px;
+  font-size: 0.96rem !important;
+  font-weight: 700 !important;
+  padding: 8px 6px !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+  color: var(--cielo) !important;
+}
+
+/* Títulos de sección */
+.seccion-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tierra);
+  margin: 0.9rem 0 0.45rem 0;
+}
+.seccion-titulo {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--piedra);
+  margin: 0.85rem 0 0.45rem 0;
+  line-height: 1.25;
+}
+
+/* Insignia del semáforo: SIEMPRE color + texto (nunca solo color) */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+.badge-helada { background: #991B1B; color: #FFFFFF; border: 1.5px solid #7F1D1D; }
+.badge-riesgo { background: #9A3412; color: #FFFFFF; border: 1.5px solid #7C2D12; }
+.badge-sin_helada { background: #166534; color: #FFFFFF; border: 1.5px solid #14532D; }
+.badge-neutro { background: #57534E; color: #FFFFFF; border: 1.5px solid #44403C; }
+
+/* Tarjeta principal: responde en 10 segundos */
+.hero-card {
+  border-radius: 16px;
+  padding: 16px 16px 14px 16px;
+  margin: 0.35rem 0 0.85rem 0;
+  border: 2px solid var(--borde);
+  border-left-width: 7px;
+  background: var(--tarjeta);
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
+}
+.hero-helada { background: #FDF2F2; border-color: #DC2626; }
+.hero-riesgo { background: #FFF7ED; border-color: #EA580C; }
+.hero-sin_helada { background: #F0FAF2; border-color: #16A34A; }
+.hero-neutro { background: #F5F3EE; border-color: #78716C; }
+
+.hero-pregunta {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--piedra-media);
+  margin-bottom: 0.45rem;
+}
+.hero-titulo {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--piedra);
+  line-height: 1.2;
+  margin: 0.45rem 0 0.25rem 0;
+}
+.hero-temp {
+  font-size: 2.95rem;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--piedra);
+  font-variant-numeric: tabular-nums;
+  margin: 0.15rem 0 0.3rem 0;
+}
+.hero-cuando {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--cielo);
+  margin-bottom: 0.35rem;
+}
+.hero-detalle {
+  font-size: 0.94rem;
+  color: var(--piedra);
+  line-height: 1.35;
+}
+.hero-consejo {
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(28, 25, 23, 0.12);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--piedra);
+}
+
+/* Tarjeta individual de lugar (una columna, alto contraste) */
+.tarjeta {
+  border-radius: 14px;
+  padding: 13px 15px;
+  margin-bottom: 10px;
+  background: var(--tarjeta);
+  border: 1.5px solid var(--borde);
+  border-left-width: 6px;
+}
+.tarjeta-helada { border-left-color: #DC2626; }
+.tarjeta-riesgo { border-left-color: #EA580C; }
+.tarjeta-sin_helada { border-left-color: #16A34A; }
+.tarjeta-neutro { border-left-color: #78716C; }
+
+.tarjeta-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.tarjeta-lugar {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--piedra);
+}
+.tarjeta-cuerpo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tarjeta-temp {
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--piedra);
+  font-variant-numeric: tabular-nums;
+}
+.tarjeta-meta {
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--piedra-media);
+  margin-top: 4px;
+}
+.frase-resumen {
+  background: var(--cielo-suave);
+  border-left: 5px solid var(--cielo);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--piedra);
+  margin: 6px 0 12px 0;
+  line-height: 1.35;
+}
+
+/* Contadores compactos de Municipalidad (3 en fila que caben en 360 px) */
+.muni-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0.5rem 0 0.8rem 0;
+}
+.muni-box {
+  background: var(--tarjeta);
+  border: 1.5px solid var(--borde);
+  border-top-width: 5px;
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.muni-box-helada { border-top-color: #DC2626; }
+.muni-box-riesgo { border-top-color: #EA580C; }
+.muni-box-sin_helada { border-top-color: #16A34A; }
+.muni-num {
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--piedra);
+}
+.muni-lbl {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--piedra-media);
+  margin-top: 3px;
+  line-height: 1.15;
+}
+
+/* Botones grandes táctiles */
+.stButton > button, .stDownloadButton > button, .stLinkButton > a {
+  min-height: 48px !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+}
+</style>
+"""
 
 
 @st.cache_resource(show_spinner="Cargando el modelo…")
@@ -41,117 +335,362 @@ def pronostico():
     return servicio.pronostico_actual(modelo)
 
 
-def tarjeta(p):
-    """Tarjeta grande de un lugar con semáforo."""
-    nombre = p.get("name") or f"Lugar {p['label']}"
-    if p["status"] == "ok":
-        nv = NIVELES[p["level"]]
-        cuerpo = (f"<div class='temp'>{p['temperature_c']:.1f} °C</div>"
-                  f"<div class='nivel'>{nv['color']} {nv['texto']}</div>")
+def _clase_nivel(cod_nivel):
+    return cod_nivel if cod_nivel in ("helada", "riesgo", "sin_helada") else "neutro"
+
+
+def _badge_html(cod_nivel, idioma):
+    et = textos.etiqueta_nivel(cod_nivel, idioma)
+    cls = _clase_nivel(cod_nivel)
+    return f"<span class='badge badge-{cls}'>{et['color']} {html.escape(et['mayus'])}</span>"
+
+
+def _badge_estado_html(estado, idioma):
+    clave = "fuera_cobertura" if estado == "outside" else "sin_dato"
+    lbl = textos.texto(clave, idioma).upper()
+    return f"<span class='badge badge-neutro'>⚪ {html.escape(lbl)}</span>"
+
+
+def _mayus_inicial(s):
+    return (s[0].upper() + s[1:]) if s else ""
+
+
+def mostrar_hero_noche(res, idioma):
+    """Tarjeta principal: responde primero dónde hará más frío esta noche y a qué hora."""
+    cls = _clase_nivel(res["nivel"])
+    pregunta = html.escape(textos.texto("pregunta_noche", idioma))
+    titulo = html.escape(res["titulo"])
+    if res["temp_c"] is not None:
+        badge = _badge_html(res["nivel"], idioma)
+        temp_html = f"<div class='hero-temp'>{res['temp_c']:.1f} °C</div>"
+        cuando_html = f"<div class='hero-cuando'>🕒 {html.escape(_mayus_inicial(res['cuando']))}</div>"
     else:
-        cuerpo = ("<div class='temp'>—</div><div class='nivel'>"
-                  + ("Fuera de cobertura" if p["status"] == "outside" else "Sin dato a esta hora") + "</div>")
-    st.markdown(f"<div class='tarjeta'><div class='lugar'>{p['label']} · {nombre}</div>{cuerpo}</div>",
-                unsafe_allow_html=True)
+        badge = _badge_estado_html("outside", idioma)
+        temp_html = "<div class='hero-temp'>—</div>"
+        cuando_html = ""
+    detalle_html = f"<div class='hero-detalle'>{html.escape(res['detalle'])}</div>" if res["detalle"] else ""
+    consejo_html = f"<div class='hero-consejo'>{html.escape(res['consejo'])}</div>" if res["consejo"] else ""
+    st.markdown(
+        f"<div class='hero-card hero-{cls}'>"
+        f"<div class='hero-pregunta'>🌙 {pregunta}</div>"
+        f"{badge}"
+        f"<div class='hero-titulo'>{titulo}</div>"
+        f"{temp_html}{cuando_html}{detalle_html}{consejo_html}"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
 
 
-def elegir_lugar(etiqueta, lugares, por_defecto):
-    """Selector por nombre (se puede escribir para buscar) + opción de coordenadas."""
-    nombres = [f"{x['nombre']} ({x['distrito']}, {x['provincia']})" for x in lugares] + ["📍 Otro punto (coordenadas)"]
-    i = st.selectbox(etiqueta, range(len(nombres)), index=por_defecto, format_func=nombres.__getitem__)
-    if i < len(lugares):
-        x = lugares[i]
-        return x["lat"], x["lon"], x["nombre"]
-    c1, c2 = st.columns(2)
-    lat = c1.number_input(f"{etiqueta} · latitud", value=-9.40, format="%.3f")
-    lon = c2.number_input(f"{etiqueta} · longitud", value=-77.55, format="%.3f")
-    return lat, lon, f"Punto ({lat:.3f}, {lon:.3f})"
+def mostrar_tarjeta_minimo(etiqueta, nombre, minimo, times, idioma):
+    """Tarjeta de mínima en las próximas 24 h para un lugar."""
+    nom_esc = html.escape(nombre)
+    if minimo is None:
+        badge = _badge_estado_html("outside", idioma)
+        st.markdown(
+            f"<div class='tarjeta tarjeta-neutro'>"
+            f"<div class='tarjeta-cabecera'><span class='tarjeta-lugar'>{etiqueta} · {nom_esc}</span>{badge}</div>"
+            f"<div class='tarjeta-temp'>—</div>"
+            f"<div class='tarjeta-meta'>{html.escape(textos.texto('fuera_zona_largo', idioma, nombre=nombre))}</div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        return
+    i_h, t_c = minimo
+    nv = nivel(t_c)
+    cls = _clase_nivel(nv)
+    cuando = f"{textos.texto_dia(times[i_h], idioma=idioma).capitalize()} {textos.texto_hora(times[i_h], idioma=idioma)}"
+    st.markdown(
+        f"<div class='tarjeta tarjeta-{cls}'>"
+        f"<div class='tarjeta-cabecera'><span class='tarjeta-lugar'>{etiqueta} · {nom_esc}</span>{_badge_html(nv, idioma)}</div>"
+        f"<div class='tarjeta-cuerpo'><span class='tarjeta-temp'>{t_c:.1f} °C</span></div>"
+        f"<div class='tarjeta-meta'>🕒 {html.escape(cuando)}</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
 
 
-# ---------------------------------------------------------------------------
-try:
-    _, static = modelo_y_static()
-except servicio.FaltaArchivo as e:
-    st.warning(f"Modo de ejemplo: {e}", icon="⚠️")
-    resp = json.loads(EJEMPLO_JSON.read_text(encoding="utf-8"))
-    st.subheader(f"{utc_a_lima(resp['valid_time_utc']):%d/%m · %H:%M} (hora de Lima)")
+def mostrar_tarjeta_punto(p, idioma):
+    """Tarjeta de un punto del contrato JSON a una hora específica."""
+    nombre = p.get("name") or f"{textos.texto('lugar_' + p['label'].lower(), idioma)}"
+    nom_esc = html.escape(nombre)
+    if p["status"] == "ok":
+        nv = p.get("level") or nivel(p["temperature_c"])
+        cls = _clase_nivel(nv)
+        badge = _badge_html(nv, idioma)
+        temp_html = f"<div class='tarjeta-temp'>{p['temperature_c']:.1f} °C</div>"
+        meta_html = ""
+    else:
+        cls = "neutro"
+        badge = _badge_estado_html(p["status"], idioma)
+        temp_html = "<div class='tarjeta-temp'>—</div>"
+        clave_est = "fuera_cobertura" if p["status"] == "outside" else "sin_dato"
+        meta_html = f"<div class='tarjeta-meta'>{html.escape(textos.texto(clave_est, idioma))}</div>"
+    st.markdown(
+        f"<div class='tarjeta tarjeta-{cls}'>"
+        f"<div class='tarjeta-cabecera'><span class='tarjeta-lugar'>{html.escape(p['label'])} · {nom_esc}</span>{badge}</div>"
+        f"{temp_html}{meta_html}"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def elegir_dos_lugares(lugares, idioma):
+    """Selección por nombre (app/lugares.json) con opción de coordenadas en segundo plano."""
+    pos = {x["nombre"]: k for k, x in enumerate(lugares)}
+    etiquetas = [textos.formatear_lugar(x) for x in lugares]
+
+    ia = st.selectbox(
+        textos.texto("lugar_a", idioma),
+        range(len(lugares)),
+        index=pos.get("Huaraz", 0),
+        format_func=etiquetas.__getitem__,
+        key="sel_lugar_a",
+    )
+    ib = st.selectbox(
+        textos.texto("lugar_b", idioma),
+        range(len(lugares)),
+        index=pos.get("Recuay", min(1, len(lugares) - 1)),
+        format_func=etiquetas.__getitem__,
+        key="sel_lugar_b",
+    )
+
+    a_lat, a_lon, a_nom = lugares[ia]["lat"], lugares[ia]["lon"], lugares[ia]["nombre"]
+    b_lat, b_lon, b_nom = lugares[ib]["lat"], lugares[ib]["lon"], lugares[ib]["nombre"]
+
+    with st.expander(textos.texto("usar_coordenadas", idioma), expanded=False):
+        if st.checkbox(f"{textos.texto('lugar_a', idioma)} (lat/lon)", key="coord_a_on"):
+            c1, c2 = st.columns(2)
+            a_lat = c1.number_input(f"{textos.texto('lugar_a', idioma)} · {textos.texto('latitud', idioma)}",
+                                    value=float(a_lat), format="%.3f", key="coord_a_lat")
+            a_lon = c2.number_input(f"{textos.texto('lugar_a', idioma)} · {textos.texto('longitud', idioma)}",
+                                    value=float(a_lon), format="%.3f", key="coord_a_lon")
+            a_nom = textos.texto("punto_coords", idioma, lat=a_lat, lon=a_lon)
+        if st.checkbox(f"{textos.texto('lugar_b', idioma)} (lat/lon)", key="coord_b_on"):
+            c1, c2 = st.columns(2)
+            b_lat = c1.number_input(f"{textos.texto('lugar_b', idioma)} · {textos.texto('latitud', idioma)}",
+                                    value=float(b_lat), format="%.3f", key="coord_b_lat")
+            b_lon = c2.number_input(f"{textos.texto('lugar_b', idioma)} · {textos.texto('longitud', idioma)}",
+                                    value=float(b_lon), format="%.3f", key="coord_b_lon")
+            b_nom = textos.texto("punto_coords", idioma, lat=b_lat, lon=b_lon)
+
+    return (a_lat, a_lon, a_nom), (b_lat, b_lon, b_nom)
+
+
+def mostrar_modo_ejemplo(error_archivo, idioma):
+    """Pantalla completa en modo de ejemplo (app/ejemplo.json) cuando faltan pesos o static.npz."""
+    st.warning(textos.texto("modo_ejemplo_aviso", idioma, error=error_archivo), icon="⚠️")
+    resp = textos.completar_niveles(json.loads(EJEMPLO_JSON.read_text(encoding="utf-8")))
+    t_utc = resp["valid_time_utc"]
+    cuando = f"{utc_a_lima(t_utc):%d/%m · %H:%M} (Lima) · {textos.texto_hora(t_utc, idioma)}"
+
+    pts_ok = [p for p in resp["points"] if p.get("status") == "ok"]
+    if pts_ok:
+        frio = min(pts_ok, key=lambda x: x["temperature_c"])
+        otro = max(pts_ok, key=lambda x: x["temperature_c"])
+        diff = abs(round(frio["temperature_c"] - otro["temperature_c"], 1))
+        nv = frio["level"]
+        hero = {
+            "estado": "ok",
+            "titulo": textos.texto("mas_frio_noche", idioma, lugar=frio.get("name") or frio["label"]),
+            "lugar_mas_frio": frio.get("name") or frio["label"],
+            "temp_c": frio["temperature_c"],
+            "nivel": nv,
+            "cuando": cuando,
+            "detalle": textos.texto(
+                "diferencia_noche",
+                idioma,
+                diff=diff,
+                otro=otro.get("name") or otro["label"],
+            ),
+            "consejo": textos.texto(f"consejo_{nv}", idioma),
+        }
+        mostrar_hero_noche(hero, idioma)
+
     for x in resp["points"]:
-        x.setdefault("level", "helada" if x["temperature_c"] <= 0 else "riesgo" if x["temperature_c"] <= 3 else "sin_helada")
-        tarjeta(x)
-    st.markdown(f"<div class='frase'>{resumen(resp)}</div>", unsafe_allow_html=True)
-    st.stop()
+        mostrar_tarjeta_punto(x, idioma)
+    st.markdown(
+        f"<div class='frase-resumen'>{html.escape(textos.resumen_comparacion(resp, idioma))}</div>",
+        unsafe_allow_html=True,
+    )
+    st.caption(textos.texto("modo_ejemplo_nota", idioma))
 
-try:
-    p = pronostico()
-except Exception as e:  # sin internet, Open-Meteo caído, límite de llamadas…
-    st.error(f"No se pudo bajar el pronóstico de Open-Meteo: {e}", icon="🛰️")
-    if st.button("Reintentar"):
-        pronostico.clear()
-        st.rerun()
-    st.stop()
 
-lugares = servicio.cargar_lugares()
-pos = {x["nombre"]: k for k, x in enumerate(lugares)}
-tab_ganadero, tab_muni = st.tabs(["👨‍🌾 Comparar dos lugares", "🏛️ Municipalidad"])
+def main():
+    st.markdown(CSS_ANDINO, unsafe_allow_html=True)
 
-with tab_ganadero:
-    a_lat, a_lon, a_nom = elegir_lugar("Lugar A", lugares, pos.get("Huaraz", 0))
-    b_lat, b_lon, b_nom = elegir_lugar("Lugar B", lugares, pos.get("Recuay", 1))
+    # Interruptor de idioma arriba para que un quechuahablante lo encuentre al instante
+    st.markdown("<div class='franja-andina'></div>", unsafe_allow_html=True)
+    idioma = st.radio(
+        "Idioma",
+        options=list(textos.IDIOMAS.keys()),
+        format_func=textos.IDIOMAS.__getitem__,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="idioma_ui",
+    )
 
-    # 1) Lo que más importa: el momento más frío de las próximas 24 h en cada lugar
-    st.subheader("🌙 Lo más frío en las próximas 24 horas")
-    for nom, lat, lon in ((a_nom, a_lat, a_lon), (b_nom, b_lat, b_lon)):
-        m = servicio.minimo_proximas(p, lat, lon, static)
-        if m is None:
-            st.markdown(f"**{nom}**: fuera de la zona que cubre el modelo.")
-            continue
-        i, t = m
-        nv = NIVELES["helada" if t <= 0 else "riesgo" if t <= 3 else "sin_helada"]
-        st.markdown(f"{nv['color']} **{nom}**: **{t:.1f} °C** {dia_dicho(p.times[i])} {hora_dicha(p.times[i])}")
+    st.markdown(
+        f"<h1 class='encabezado-titulo'>❄️ {html.escape(textos.texto('titulo', idioma))}</h1>"
+        f"<div class='encabezado-sub'>{html.escape(textos.texto('subtitulo', idioma))}</div>",
+        unsafe_allow_html=True,
+    )
+    if textos.ESTADO_TRADUCCION.get(idioma) == "PENDIENTE DE REVISIÓN":
+        st.markdown(
+            f"<div class='nota-idioma'>⚠️ {html.escape(textos.texto('aviso_revision_idioma', idioma))}</div>",
+            unsafe_allow_html=True,
+        )
 
-    # 2) Comparar A y B a una hora elegida
-    st.subheader("🕐 Comparar a una hora")
-    idx = servicio.horas_futuras(p)
-    i_frio = servicio.minimo_proximas(p, a_lat, a_lon, static)
-    i_hora = st.select_slider("Hora (Lima)", options=idx, value=i_frio[0] if i_frio else idx[0],
-                              format_func=lambda i: hora_corta(p.times[i]))
-    resp = servicio.consultar(p, i_hora, [("A", a_lat, a_lon, a_nom), ("B", b_lat, b_lon, b_nom)], static)
-    st.caption(f"{dia_dicho(p.times[i_hora]).capitalize()} {hora_dicha(p.times[i_hora])}")
-    if servicio.hora_dudosa(p.times[i_hora]):
-        st.warning("A esta hora el modelo es menos confiable (los datos con que se entrenó tienen un salto a las 7 p. m.). "
-                   "Mira también la hora anterior y la siguiente.", icon="⚠️")
-    for x in resp["points"]:
-        tarjeta(x)
-    st.markdown(f"<div class='frase'>{resumen(resp)}</div>", unsafe_allow_html=True)
+    try:
+        _, static = modelo_y_static()
+    except servicio.FaltaArchivo as e:
+        mostrar_modo_ejemplo(e, idioma)
+        return
 
-    # 3) Detalle y transparencia (RF-03, RF-05)
-    lat, lon, tmin, alt = servicio.punto_mas_frio(p, i_hora, static)
-    with st.expander("Más detalles"):
-        st.markdown(f"- Punto más frío de toda la zona a esa hora: **{tmin} °C** a {alt:.0f} m (lat {lat:.2f}, lon {lon:.2f}).")
-        st.markdown("- 🔴 Helada: 0 °C o menos · 🟠 Riesgo: de 0 a 3 °C (el pasto y el suelo pueden helar) · 🟢 Sin helada: más de 3 °C.")
-        st.markdown(f"- Cada valor representa un cuadrado de {resp['resolution_km']} km; es la temperatura del aire a 2 m.")
-        st.markdown(f"- Pronóstico GFS consultado el {utc_a_lima(p.retrieved_at_utc):%d/%m a las %H:%M} (Lima) · "
-                    f"modelo {p.model_version}.")
+    try:
+        p = pronostico()
+    except Exception as e:  # sin internet, Open-Meteo caído, límite de llamadas…
+        st.error(textos.texto("error_open_meteo", idioma, error=e), icon="🛰️")
+        if st.button(textos.texto("reintentar", idioma), width="stretch"):
+            pronostico.clear()
+            st.rerun()
+        return
 
-# ---------------------------------------------------------------------------
-with tab_muni:
-    st.markdown("Para la **agencia agraria, defensa civil o la municipalidad**: los caseríos de la provincia "
-                "ordenados del más frío al menos frío, y un boletín listo para difundir.")
-    provincias = sorted({x["provincia"] for x in lugares}, key=lambda v: -sum(x["provincia"] == v for x in lugares))
-    prov = st.selectbox("Provincia", provincias)
-    filas = boletin.ranking(p, lugares, static, provincia=prov)
-    n = boletin.resumen_niveles(filas)
-    c1, c2, c3 = st.columns(3)
-    c1.metric("🔴 Helada", n["helada"]); c2.metric("🟠 Riesgo", n["riesgo"]); c3.metric("🟢 Sin helada", n["sin_helada"])
-    st.dataframe(
-        [{"": NIVELES[f["nivel"]]["color"], "Lugar": f["lugar"], "Distrito": f["distrito"], "Altitud (m)": f["altitud_m"],
-          "Mínima (°C)": f["t_min"], "Cuándo": f["cuando"]} for f in filas],
-        hide_index=True, width="stretch")
-    texto = boletin.boletin_texto(filas, prov, p)
-    png = boletin.boletin_imagen(filas, prov, p)
-    st.image(png, caption="Boletín para imprimir o compartir")
-    b1, b2 = st.columns(2)
-    b1.download_button("⬇️ Descargar boletín (imagen)", png, file_name=f"boletin_frio_{prov}.png", mime="image/png")
-    b2.link_button("📲 Compartir por WhatsApp", boletin.enlace_whatsapp(texto))
-    with st.expander("Texto del boletín (para radio o perifoneo)"):
-        st.text(texto)
+    lugares = servicio.cargar_lugares()
+    tab_ganadero, tab_muni = st.tabs([
+        textos.texto("tab_ganadero", idioma),
+        textos.texto("tab_muni", idioma),
+    ])
+
+    # -----------------------------------------------------------------------
+    # Pestaña 1: Ganadero / Agricultor (respuesta inmediata en 10 segundos)
+    # -----------------------------------------------------------------------
+    with tab_ganadero:
+        (a_lat, a_lon, a_nom), (b_lat, b_lon, b_nom) = elegir_dos_lugares(lugares, idioma)
+
+        a_min = servicio.minimo_proximas(p, a_lat, a_lon, static)
+        b_min = servicio.minimo_proximas(p, b_lat, b_lon, static)
+        ca = celda(a_lat, a_lon, static["wrf_lats"], static["wrf_lons"])
+        cb = celda(b_lat, b_lon, static["wrf_lats"], static["wrf_lons"])
+        misma_celda = ca is not None and ca == cb
+
+        # 1) Respuesta principal: ¿Dónde hará más frío esta noche y a qué hora?
+        res_noche = textos.resumen_noche(
+            a_nom, a_min, b_nom, b_min, p.times, idioma=idioma, misma_celda=misma_celda
+        )
+        mostrar_hero_noche(res_noche, idioma)
+
+        st.markdown(
+            f"<div class='seccion-label'>{html.escape(textos.texto('titulo_proximas_24h', idioma))}</div>",
+            unsafe_allow_html=True,
+        )
+        mostrar_tarjeta_minimo("A", a_nom, a_min, p.times, idioma)
+        mostrar_tarjeta_minimo("B", b_nom, b_min, p.times, idioma)
+
+        # 2) Comparar A y B a cualquier hora futura (hora de Lima)
+        st.markdown(
+            f"<div class='seccion-titulo'>🕐 {html.escape(textos.texto('titulo_por_hora', idioma))}</div>",
+            unsafe_allow_html=True,
+        )
+        idx = servicio.horas_futuras(p)
+        candidatos = [m for m in (a_min, b_min) if m is not None and m[0] in idx]
+        hora_defecto = min(candidatos, key=lambda m: m[1])[0] if candidatos else idx[0]
+        i_hora = st.select_slider(
+            textos.texto("etiqueta_slider_hora", idioma),
+            options=idx,
+            value=hora_defecto,
+            format_func=lambda i: hora_corta(p.times[i]),
+        )
+        cuando_sel = (
+            f"{textos.texto_dia(p.times[i_hora], idioma=idioma).capitalize()} "
+            f"{textos.texto_hora(p.times[i_hora], idioma=idioma)}"
+        )
+        st.caption(f"🕒 {cuando_sel}")
+
+        if servicio.hora_dudosa(p.times[i_hora]):
+            st.warning(textos.texto("aviso_hora_dudosa", idioma), icon="⚠️")
+
+        resp = servicio.consultar(
+            p, i_hora, [("A", a_lat, a_lon, a_nom), ("B", b_lat, b_lon, b_nom)], static
+        )
+        for x in resp["points"]:
+            mostrar_tarjeta_punto(x, idioma)
+        st.markdown(
+            f"<div class='frase-resumen'>{html.escape(textos.resumen_comparacion(resp, idioma))}</div>",
+            unsafe_allow_html=True,
+        )
+
+        # 3) Detalles y transparencia (RF-03, RF-05)
+        lat_f, lon_f, tmin, alt = servicio.punto_mas_frio(p, i_hora, static)
+        with st.expander(textos.texto("mas_detalles", idioma)):
+            st.markdown("- " + textos.texto("detalle_mas_frio_mapa", idioma, t=tmin, alt=alt, lat=lat_f, lon=lon_f))
+            st.markdown("- " + textos.texto("detalle_semaforo", idioma))
+            st.markdown("- " + textos.texto("detalle_resolucion", idioma, km=resp["resolution_km"]))
+            fecha_gfs = f"{utc_a_lima(p.retrieved_at_utc):%d/%m a las %H:%M}"
+            st.markdown("- " + textos.texto("detalle_fuente", idioma, fecha=fecha_gfs, version=p.model_version))
+
+    # -----------------------------------------------------------------------
+    # Pestaña 2: Municipalidad (ranking + boletín descargable y WhatsApp)
+    # -----------------------------------------------------------------------
+    with tab_muni:
+        st.markdown(textos.texto("muni_intro", idioma))
+        provincias = sorted(
+            {x["provincia"] for x in lugares},
+            key=lambda v: -sum(x["provincia"] == v for x in lugares),
+        )
+        prov = st.selectbox(textos.texto("muni_provincia", idioma), provincias)
+        filas = boletin.ranking(p, lugares, static, provincia=prov)
+        n = boletin.resumen_niveles(filas)
+
+        st.markdown(
+            "<div class='muni-grid'>"
+            f"<div class='muni-box muni-box-helada'><div class='muni-num'>{n['helada']}</div>"
+            f"<div class='muni-lbl'>{html.escape(textos.texto('muni_helada', idioma))}</div></div>"
+            f"<div class='muni-box muni-box-riesgo'><div class='muni-num'>{n['riesgo']}</div>"
+            f"<div class='muni-lbl'>{html.escape(textos.texto('muni_riesgo', idioma))}</div></div>"
+            f"<div class='muni-box muni-box-sin_helada'><div class='muni-num'>{n['sin_helada']}</div>"
+            f"<div class='muni-lbl'>{html.escape(textos.texto('muni_sin_helada', idioma))}</div></div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+        st.dataframe(
+            [
+                {
+                    textos.texto("muni_col_nivel", idioma): (
+                        f"{textos.etiqueta_nivel(f['nivel'], idioma)['color']} "
+                        f"{textos.etiqueta_nivel(f['nivel'], idioma)['mayus']}"
+                    ),
+                    textos.texto("muni_col_lugar", idioma): f["lugar"],
+                    textos.texto("muni_col_minima", idioma): f["t_min"],
+                    textos.texto("muni_col_cuando", idioma): f["cuando"],
+                    textos.texto("muni_col_distrito", idioma): f["distrito"],
+                    textos.texto("muni_col_altitud", idioma): f["altitud_m"],
+                }
+                for f in filas
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+
+        texto_bol = boletin.boletin_texto(filas, prov, p)
+        png = boletin.boletin_imagen(filas, prov, p)
+        st.image(png, caption=textos.texto("muni_caption_img", idioma), width="stretch")
+
+        st.download_button(
+            textos.texto("muni_descargar", idioma),
+            png,
+            file_name=f"boletin_frio_{prov}.png",
+            mime="image/png",
+            width="stretch",
+        )
+        st.link_button(
+            textos.texto("muni_whatsapp", idioma),
+            boletin.enlace_whatsapp(texto_bol),
+            width="stretch",
+        )
+        with st.expander(textos.texto("muni_texto_radio", idioma)):
+            st.text(texto_bol)
+
+
+if __name__ == "__main__":
+    main()
