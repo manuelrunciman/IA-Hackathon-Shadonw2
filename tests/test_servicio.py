@@ -35,3 +35,12 @@ def test_punto_mas_frio():
 
 def test_hora_corta_en_castellano():
     assert hora_corta("2026113005") == "lun 30/11 · 00:00"
+
+
+def test_minimo_ignora_la_hora_dudosa():
+    pr = pron()
+    c = (10, 10)
+    pr.Y[0, c[0], c[1], 1] = 250.0                  # salto falso a las 00 UTC
+    i, t = servicio.minimo_proximas(pr, STATIC["wrf_lats"][10], STATIC["wrf_lons"][10], STATIC,
+                                    ahora=datetime(2026, 11, 30, 0, tzinfo=timezone.utc))
+    assert TIMES[i] == "2026113005" and t == -5.0

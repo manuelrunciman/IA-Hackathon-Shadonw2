@@ -62,23 +62,62 @@ def celda(lat, lon, wrf_lats, wrf_lons):
     return int(np.abs(wrf_lats - lat).argmin()), int(np.abs(wrf_lons - lon).argmin())
 
 
+# Semáforo (T22). Umbrales de la temperatura del aire a 2 m; validar con la prueba T09.
+HELADA_C = 0.0     # ≤ 0 °C: helada
+RIESGO_C = 3.0     # 0–3 °C: riesgo (con el aire a 2 m en 1–3 °C, el suelo y el pasto pueden helar)
+NIVELES = {
+    "helada": dict(color="🔴", texto="Helada"),
+    "riesgo": dict(color="🟠", texto="Riesgo de helada"),
+    "sin_helada": dict(color="🟢", texto="Sin helada"),
+}
+
+
+def nivel(t_c):
+    if t_c is None:
+        return None
+    return "helada" if t_c <= HELADA_C else "riesgo" if t_c <= RIESGO_C else "sin_helada"
+
+
+def hora_dicha(t):
+    """Hora de Lima como se dice: 'a las 5 de la madrugada', 'al mediodía', 'a la 1 de la tarde'."""
+    h = utc_a_lima(t).hour
+    if h == 0:
+        return "a la medianoche"
+    if h == 12:
+        return "al mediodía"
+    franja = ("de la madrugada" if h < 6 else "de la mañana" if h < 12 else "de la tarde" if h < 19 else "de la noche")
+    h12 = h if h <= 12 else h - 12
+    return f"a la{'' if h12 == 1 else 's'} {h12} {franja}"
+
+
+def dia_dicho(t, hoy=None):
+    """'hoy', 'mañana' o 'el miércoles', según la fecha en Lima."""
+    d = utc_a_lima(t).date()
+    hoy = (utc_a_lima(hoy) if hoy else datetime.now(ZoneInfo(ZONA_HORARIA))).date()
+    dias = (d - hoy).days
+    nombres = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    return "hoy" if dias == 0 else "mañana" if dias == 1 else f"el {nombres[d.weekday()]}"
+
+
 def comparar(t_mapa_k, puntos, wrf_lats, wrf_lons, valid_time_utc, model_version, retrieved_at_utc=None):
     """
     t_mapa_k : (70, 35) temperatura en kelvin para UNA hora (salida del modelo, fila 0 = sur).
-    puntos   : [("A", lat, lon), ("B", lat, lon)]
+    puntos   : [("A", lat, lon), ("B", lat, lon)]  o con nombre: [("A", lat, lon, "Carhuaz"), ...]
     Devuelve el dict del contrato frontend ↔ backend.
     """
     out = []
-    for label, lat, lon in puntos:
+    for label, lat, lon, *nombre in puntos:
+        base = dict(label=label, name=nombre[0] if nombre else None)
         c = celda(lat, lon, wrf_lats, wrf_lons)
         if c is None:
-            out.append(dict(label=label, status="outside", cell=None, temperature_c=None))
+            out.append(dict(base, status="outside", cell=None, temperature_c=None, level=None))
             continue
         v = float(t_mapa_k[c])
         if not np.isfinite(v):
-            out.append(dict(label=label, status="missing", cell=list(c), temperature_c=None))
+            out.append(dict(base, status="missing", cell=list(c), temperature_c=None, level=None))
             continue
-        out.append(dict(label=label, status="ok", cell=list(c), temperature_c=round(k_a_c(v), DECIMALES)))
+        t = round(k_a_c(v), DECIMALES)
+        out.append(dict(base, status="ok", cell=list(c), temperature_c=t, level=nivel(t)))
     return dict(
         valid_time_utc=iso_utc(valid_time_utc),
         retrieved_at_utc=iso_utc(retrieved_at_utc or datetime.now(timezone.utc)),
@@ -88,20 +127,24 @@ def comparar(t_mapa_k, puntos, wrf_lats, wrf_lons, valid_time_utc, model_version
     )
 
 
+def _n(x):
+    return x.get("name") or x["label"]
+
+
 def resumen(resp):
     """Frase para el ganadero a partir del JSON del contrato."""
     p = {x["label"]: x for x in resp["points"]}
     a, b = p["A"], p["B"]
     for x in (a, b):
         if x["status"] == "outside":
-            return f"El lugar {x['label']} está fuera de la zona que cubre el modelo; no se puede comparar."
+            return f"{_n(x)} está fuera de la zona que cubre el modelo; no se puede comparar."
         if x["status"] == "missing":
-            return f"No hay dato para el lugar {x['label']} a esa hora; no se puede comparar."
+            return f"No hay dato para {_n(x)} a esa hora; no se puede comparar."
     if a["cell"] == b["cell"]:
-        return (f"A y B caen en la misma celda de {resp['resolution_km']} km: "
+        return (f"{_n(a)} y {_n(b)} caen en la misma celda de {resp['resolution_km']} km: "
                 f"el modelo les da la misma temperatura ({a['temperature_c']} °C).")
     d = round(a["temperature_c"] - b["temperature_c"], DECIMALES)
     if d == 0:
-        return f"A y B tendrán la misma temperatura ({a['temperature_c']} °C)."
-    frio, otro = ("A", "B") if d < 0 else ("B", "A")
-    return f"{frio} estará {abs(d)} °C más frío que {otro}."
+        return f"{_n(a)} y {_n(b)} tendrán la misma temperatura ({a['temperature_c']} °C)."
+    frio, otro = (a, b) if d < 0 else (b, a)
+    return f"{_n(frio)} estará {abs(d)} °C más frío que {_n(otro)}."

@@ -4,17 +4,26 @@ shadonw · Servicio (T06): GFS actual → nuestro modelo → mapas 3 km → cons
 Lo pesado (bajar el GFS y predecir) se hace UNA vez por pronóstico; las consultas leen ese resultado.
 La interfaz (main.py) decide cómo guardarlo en caché.
 """
+import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
 import numpy as np
 
-from config import GFS_CACHE, MODEL_VERSION, PESOS, STATIC
-from consulta import comparar
+from config import GFS_CACHE, LUGARES, MODEL_VERSION, PESOS, STATIC
+from consulta import celda, comparar, k_a_c
 from gfs_forecast import get_gfs_forecast
 
 HORAS_PRONOSTICO = 48
 CACHE_HORAS = 3          # el GFS se actualiza 4 veces al día; no hace falta bajarlo más seguido
+# A las 00 UTC (7 p. m. en Lima) la referencia WRF del concurso tiene un salto (más frío y más húmedo que las
+# horas vecinas; el gradiente de T aprendido cambia de signo). El modelo lo imita: sirve para Kaggle, pero en la
+# app crearía una "helada a las 7 de la noche" falsa. No se usa para buscar el momento más frío y se avisa.
+HORAS_UTC_DUDOSAS = (0,)
+
+
+def hora_dudosa(t):
+    return int(str(t)[-2:]) in HORAS_UTC_DUDOSAS
 
 
 class FaltaArchivo(Exception):
@@ -72,3 +81,19 @@ def punto_mas_frio(p, i_hora, static):
     i, j = np.unravel_index(np.nanargmin(T), T.shape)
     return float(static["wrf_lats"][i]), float(static["wrf_lons"][j]), round(float(T[i, j]) - 273.15, 1), \
         float(static["dem"][i, j])
+
+
+def cargar_lugares(ruta=LUGARES):
+    """Centros poblados de app/lugares.json (nombre, distrito, provincia, lat, lon, altitud_m)."""
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def minimo_proximas(p, lat, lon, static, horas=24, ahora=None):
+    """(índice de hora, °C) del momento más frío en las próximas `horas` para ese punto, o None si está fuera."""
+    c = celda(lat, lon, static["wrf_lats"], static["wrf_lons"])
+    if c is None:
+        return None
+    idx = [i for i in horas_futuras(p, ahora)[:horas] if not hora_dudosa(p.times[i])]
+    serie = p.Y[idx, c[0], c[1], 1]
+    k = int(np.nanargmin(serie))
+    return idx[k], round(float(k_a_c(serie[k])), 1)
