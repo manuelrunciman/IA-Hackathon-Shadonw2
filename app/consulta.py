@@ -34,6 +34,15 @@ def utc_a_lima(t):
     return a_utc(t).astimezone(ZoneInfo(ZONA_HORARIA))
 
 
+DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+
+
+def hora_corta(t):
+    """'lun 30/11 · 05:00' en hora de Lima (sin depender del idioma del sistema)."""
+    h = utc_a_lima(t)
+    return f"{DIAS[h.weekday()]} {h:%d/%m · %H:%M}"
+
+
 def iso_utc(t):
     return a_utc(t).strftime("%Y-%m-%dT%H:%M:%SZ")
 

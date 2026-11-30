@@ -3,6 +3,7 @@ shadonw · Configuración compartida del producto (rutas, versión de pesos, zon
 
 Todo lo que pueda cambiar entre máquinas o versiones va aquí, no repartido en el código.
 """
+import os
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent        # carpeta app/
@@ -11,8 +12,9 @@ DATA = RAIZ / "data"                         # data de Kaggle (no se sube a GitH
 MODELS = RAIZ / "models"                     # pesos finales
 
 STATIC = DATA / "static.npz"                 # dem, wrf_lats, wrf_lons, gfs_lats, gfs_lons
-PESOS = MODELS / "model_final.pt"            # lo guarda train/submission_notebook.ipynb
-MODEL_VERSION = "gracia-v2-0.49423"          # cambiar junto con los pesos
+# lo guarda train/submission_notebook.ipynb; se puede cambiar con la variable SHADONW_PESOS
+PESOS = Path(os.environ.get("SHADONW_PESOS", MODELS / "model_final.pt"))
+MODEL_VERSION = os.environ.get("SHADONW_VERSION", "gracia-v2-0.49423")   # cambiar junto con los pesos
 
 EJEMPLO_JSON = APP / "ejemplo.json"          # respuesta de ejemplo para avanzar la interfaz sin modelo
 GFS_CACHE = APP / "gfs_cache.npz"

@@ -1,0 +1,74 @@
+"""
+shadonw · Servicio (T06): GFS actual → nuestro modelo → mapas 3 km → consulta de A y B.
+
+Lo pesado (bajar el GFS y predecir) se hace UNA vez por pronóstico; las consultas leen ese resultado.
+La interfaz (main.py) decide cómo guardarlo en caché.
+"""
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+import numpy as np
+
+from config import GFS_CACHE, MODEL_VERSION, PESOS, STATIC
+from consulta import comparar
+from gfs_forecast import get_gfs_forecast
+
+HORAS_PRONOSTICO = 48
+CACHE_HORAS = 3          # el GFS se actualiza 4 veces al día; no hace falta bajarlo más seguido
+
+
+class FaltaArchivo(Exception):
+    """Falta static.npz o los pesos: la app no puede usar el modelo."""
+
+
+@dataclass
+class Pronostico:
+    Y: np.ndarray              # (H, 70, 35, 4) RH %, T K, U, V · fila 0 = sur
+    times: np.ndarray          # (H,) 'YYYYMMDDHH' UTC
+    retrieved_at_utc: datetime
+    model_version: str
+
+
+def cargar_static(ruta=STATIC):
+    if not ruta.exists():
+        raise FaltaArchivo(f"No encuentro {ruta}. Bájalo de Kaggle a data/ (ver data/README.md).")
+    return dict(np.load(ruta))
+
+
+def cargar_modelo(static, ruta=PESOS):
+    if not ruta.exists():
+        raise FaltaArchivo(f"No encuentro los pesos en {ruta}. Descarga model_final.pt del notebook de Kaggle a models/.")
+    from modelo import cargar          # importa torch solo si hay pesos
+    return cargar(static, ruta=ruta, version=MODEL_VERSION)
+
+
+def pronostico_actual(modelo, horas=HORAS_PRONOSTICO):
+    """Baja el GFS actual de Open-Meteo (con caché en disco) y corre nuestro modelo."""
+    X, times = get_gfs_forecast(forecast_hours=horas, past_hours=2,
+                                cache_path=str(GFS_CACHE), cache_max_age_h=CACHE_HORAS)
+    Y, times = modelo.predecir(X, times)
+    bajado = datetime.fromtimestamp(GFS_CACHE.stat().st_mtime, timezone.utc) if GFS_CACHE.exists() \
+        else datetime.now(timezone.utc)
+    return Pronostico(Y, times, bajado, modelo.version or MODEL_VERSION)
+
+
+def horas_futuras(p, ahora=None):
+    """Índices de las horas desde la hora actual en adelante."""
+    ahora = (ahora or datetime.now(timezone.utc)).strftime("%Y%m%d%H")
+    idx = [i for i, t in enumerate(p.times) if t >= ahora]
+    return idx or list(range(len(p.times)))
+
+
+def consultar(p, i_hora, puntos, static):
+    """puntos: [("A", lat, lon), ("B", lat, lon)] → JSON del contrato para la hora p.times[i_hora]."""
+    return comparar(p.Y[i_hora, ..., 1], puntos, static["wrf_lats"], static["wrf_lons"],
+                    valid_time_utc=p.times[i_hora], model_version=p.model_version,
+                    retrieved_at_utc=p.retrieved_at_utc)
+
+
+def punto_mas_frio(p, i_hora, static):
+    """(lat, lon, temperatura °C, altura m) de la celda más fría a esa hora (RF-03: se lee sin colores)."""
+    T = p.Y[i_hora, ..., 1]
+    i, j = np.unravel_index(np.nanargmin(T), T.shape)
+    return float(static["wrf_lats"][i]), float(static["wrf_lons"][j]), round(float(T[i, j]) - 273.15, 1), \
+        float(static["dem"][i, j])
