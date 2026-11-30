@@ -6,4 +6,6 @@ requests>=2.31
 torch>=2.1
 jupyter>=1.0
 streamlit>=1.40
+folium>=0.17
+streamlit-folium>=0.22
 pytest>=8.0

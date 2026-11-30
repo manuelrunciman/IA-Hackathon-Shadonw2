@@ -36,6 +36,7 @@ class Pronostico:
     times: np.ndarray          # (H,) 'YYYYMMDDHH' UTC
     retrieved_at_utc: datetime
     model_version: str
+    X: np.ndarray | None = None  # (H, 17, 13, 4) GFS 27 km · fila 0 = norte (para mapa RF-04)
 
 
 def cargar_static(ruta=STATIC):
@@ -58,7 +59,7 @@ def pronostico_actual(modelo, horas=HORAS_PRONOSTICO):
     Y, times = modelo.predecir(X, times)
     bajado = datetime.fromtimestamp(GFS_CACHE.stat().st_mtime, timezone.utc) if GFS_CACHE.exists() \
         else datetime.now(timezone.utc)
-    return Pronostico(Y, times, bajado, modelo.version or MODEL_VERSION)
+    return Pronostico(Y, times, bajado, modelo.version or MODEL_VERSION, X=X)
 
 
 def horas_futuras(p, ahora=None):
