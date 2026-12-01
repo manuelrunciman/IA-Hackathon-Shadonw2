@@ -44,3 +44,36 @@ def test_minimo_ignora_la_hora_dudosa():
     i, t = servicio.minimo_proximas(pr, STATIC["wrf_lats"][10], STATIC["wrf_lons"][10], STATIC,
                                     ahora=datetime(2026, 11, 30, 0, tzinfo=timezone.utc))
     assert TIMES[i] == "2026113005" and t == -5.0
+
+
+def test_pronostico_historico_usa_cache_en_disco(tmp_path, monkeypatch):
+    llamadas = []
+
+    def fake_get_gfs(**kw):
+        llamadas.append((kw["start_date"], kw["end_date"]))
+        X = np.full((6, 17, 13, 4), 272.0, dtype=np.float32)
+        t = np.array([f"20250712{h:02d}" for h in range(6)])
+        return X, t
+
+    class ModeloFalso:
+        version = "demo-test"
+
+        def predecir(self, X, times):
+            Y = np.full((len(times), 70, 35, 4), 271.15, dtype=np.float32)
+            return Y, np.asarray(times)
+
+    monkeypatch.setattr(servicio, "get_gfs_forecast", fake_get_gfs)
+    cache = tmp_path / "gfs_demo_cache.npz"
+
+    p1 = servicio.pronostico_historico(ModeloFalso(), "2025-07-12", "2025-07-13", cache_path=cache)
+    assert p1.historico is True and p1.X.shape == (6, 17, 13, 4) and cache.exists()
+    assert len(llamadas) == 1
+
+    # Segunda llamada con mismas fechas: lee del caché en disco sin volver a descargar
+    p2 = servicio.pronostico_historico(ModeloFalso(), "2025-07-12", "2025-07-13", cache_path=cache)
+    assert p2.historico is True and len(llamadas) == 1
+    assert np.array_equal(p1.Y, p2.Y)
+
+    # Si cambian las fechas, descarga de nuevo y actualiza el caché
+    servicio.pronostico_historico(ModeloFalso(), "2025-07-15", "2025-07-16", cache_path=cache)
+    assert len(llamadas) == 2

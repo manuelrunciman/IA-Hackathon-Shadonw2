@@ -10,7 +10,16 @@ from datetime import datetime, timezone
 
 import numpy as np
 
-from config import GFS_CACHE, LUGARES, MODEL_VERSION, PESOS, STATIC
+from config import (
+    DEMO_FECHA_FIN,
+    DEMO_FECHA_INICIO,
+    GFS_CACHE,
+    GFS_DEMO_CACHE,
+    LUGARES,
+    MODEL_VERSION,
+    PESOS,
+    STATIC,
+)
 from consulta import celda, comparar, k_a_c
 from gfs_forecast import get_gfs_forecast
 
@@ -37,6 +46,7 @@ class Pronostico:
     retrieved_at_utc: datetime
     model_version: str
     X: np.ndarray | None = None  # (H, 17, 13, 4) GFS 27 km · fila 0 = norte (para mapa RF-04)
+    historico: bool = False      # True solo en modo Demo: noche fría (fechas pasadas)
 
 
 def cargar_static(ruta=STATIC):
@@ -60,6 +70,41 @@ def pronostico_actual(modelo, horas=HORAS_PRONOSTICO):
     bajado = datetime.fromtimestamp(GFS_CACHE.stat().st_mtime, timezone.utc) if GFS_CACHE.exists() \
         else datetime.now(timezone.utc)
     return Pronostico(Y, times, bajado, modelo.version or MODEL_VERSION, X=X)
+
+
+def pronostico_historico(
+    modelo,
+    start_date=DEMO_FECHA_INICIO,
+    end_date=DEMO_FECHA_FIN,
+    cache_path=GFS_DEMO_CACHE,
+):
+    """
+    Descarga (o lee de caché en disco) un GFS histórico y lo pasa por nuestro modelo.
+    Solo para el modo Demo: noche fría del producto; NUNCA usar para entrenar.
+    """
+    X = times = None
+    if cache_path and cache_path.exists():
+        d = np.load(cache_path)
+        ini_cache = str(d["start_date"].item()) if "start_date" in d.files else ""
+        fin_cache = str(d["end_date"].item()) if "end_date" in d.files else ""
+        if ini_cache == str(start_date) and fin_cache == str(end_date):
+            X, times = d["X"], d["times"]
+
+    if X is None or times is None:
+        X, times = get_gfs_forecast(start_date=start_date, end_date=end_date)
+        if cache_path:
+            np.savez_compressed(
+                cache_path,
+                X=X,
+                times=times,
+                start_date=np.array(str(start_date)),
+                end_date=np.array(str(end_date)),
+            )
+
+    Y, times = modelo.predecir(X, times)
+    bajado = datetime.fromtimestamp(cache_path.stat().st_mtime, timezone.utc) if (cache_path and cache_path.exists()) \
+        else datetime.now(timezone.utc)
+    return Pronostico(Y, times, bajado, modelo.version or MODEL_VERSION, X=X, historico=True)
 
 
 def horas_futuras(p, ahora=None):

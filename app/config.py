@@ -19,6 +19,9 @@ MODEL_VERSION = os.environ.get("SHADONW_VERSION", "gracia-v2-0.49423")   # cambi
 LUGARES = APP / "lugares.json"               # centros poblados (OpenStreetMap) para elegir por nombre
 EJEMPLO_JSON = APP / "ejemplo.json"          # respuesta de ejemplo para avanzar la interfaz sin modelo
 GFS_CACHE = APP / "gfs_cache.npz"
+GFS_DEMO_CACHE = APP / "gfs_demo_cache.npz"  # caché en disco del modo demo histórico (solo producto)
+DEMO_FECHA_INICIO = "2025-07-12"             # noche fría histórica jun–ago 2025 (nunca usar para entrenar)
+DEMO_FECHA_FIN = "2025-07-13"
 
 ZONA_HORARIA = "America/Lima"
 RESOLUCION_KM = 3
