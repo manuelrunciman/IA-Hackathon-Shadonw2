@@ -14,7 +14,7 @@ import json
 import streamlit as st
 from streamlit_folium import st_folium
 
-from config import EJEMPLO_JSON
+from config import DEMO_FECHA_FIN, DEMO_FECHA_INICIO, EJEMPLO_JSON
 from consulta import celda, hora_corta, nivel, utc_a_lima
 import avisos
 import boletin
@@ -315,6 +315,30 @@ button[data-baseweb="tab"][aria-selected="true"] {
   line-height: 1.15;
 }
 
+/* Aviso grande e inconfundible de modo Demo histórico */
+.demo-banner {
+  background: #1B365D;
+  color: #FFFFFF;
+  border: 2.5px solid #F59E0B;
+  border-radius: 14px;
+  padding: 13px 15px;
+  margin: 0.45rem 0 0.85rem 0;
+  box-shadow: 0 3px 10px rgba(27, 54, 93, 0.22);
+}
+.demo-banner-titulo {
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #FDE68A;
+  margin-bottom: 4px;
+}
+.demo-banner-cuerpo {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
 /* Botones grandes táctiles */
 .stButton > button, .stDownloadButton > button, .stLinkButton > a {
   min-height: 48px !important;
@@ -336,6 +360,12 @@ def modelo_y_static():
 def pronostico():
     modelo, _ = modelo_y_static()
     return servicio.pronostico_actual(modelo)
+
+
+@st.cache_data(show_spinner="Cargando noche fría histórica y calculando el mapa de 3 km…")
+def pronostico_demo(start_date=DEMO_FECHA_INICIO, end_date=DEMO_FECHA_FIN):
+    modelo, _ = modelo_y_static()
+    return servicio.pronostico_historico(modelo, start_date=start_date, end_date=end_date)
 
 
 def _clase_nivel(cod_nivel):
@@ -674,6 +704,31 @@ def main():
             unsafe_allow_html=True,
         )
 
+    with st.sidebar:
+        st.subheader(textos.texto("demo_sidebar_titulo", idioma))
+        modo_demo = st.toggle(
+            textos.texto("demo_toggle", idioma),
+            value=False,
+            key="modo_demo_noche_fria",
+        )
+        st.caption(
+            textos.texto(
+                "demo_sidebar_ayuda",
+                idioma,
+                inicio=DEMO_FECHA_INICIO,
+                fin=DEMO_FECHA_FIN,
+            )
+        )
+
+    if modo_demo:
+        st.markdown(
+            "<div class='demo-banner'>"
+            f"<div class='demo-banner-titulo'>🧊 {html.escape(textos.texto('demo_banner_titulo', idioma, inicio=DEMO_FECHA_INICIO, fin=DEMO_FECHA_FIN))}</div>"
+            f"<div class='demo-banner-cuerpo'>{html.escape(textos.texto('demo_banner_cuerpo', idioma))}</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
     try:
         _, static = modelo_y_static()
     except servicio.FaltaArchivo as e:
@@ -681,11 +736,14 @@ def main():
         return
 
     try:
-        p = pronostico()
+        p = pronostico_demo() if modo_demo else pronostico()
     except Exception as e:  # sin internet, Open-Meteo caído, límite de llamadas…
         st.error(textos.texto("error_open_meteo", idioma, error=e), icon="🛰️")
         if st.button(textos.texto("reintentar", idioma), width="stretch"):
-            pronostico.clear()
+            if modo_demo:
+                pronostico_demo.clear()
+            else:
+                pronostico.clear()
             st.rerun()
         return
 
@@ -772,8 +830,20 @@ def main():
             st.markdown("- " + textos.texto("detalle_mas_frio_mapa", idioma, t=tmin, alt=alt, lat=lat_f, lon=lon_f))
             st.markdown("- " + textos.texto("detalle_semaforo", idioma))
             st.markdown("- " + textos.texto("detalle_resolucion", idioma, km=resp["resolution_km"]))
-            fecha_gfs = f"{utc_a_lima(p.retrieved_at_utc):%d/%m a las %H:%M}"
-            st.markdown("- " + textos.texto("detalle_fuente", idioma, fecha=fecha_gfs, version=p.model_version))
+            if getattr(p, "historico", False):
+                st.markdown(
+                    "- "
+                    + textos.texto(
+                        "demo_detalle_fuente",
+                        idioma,
+                        inicio=DEMO_FECHA_INICIO,
+                        fin=DEMO_FECHA_FIN,
+                        version=p.model_version,
+                    )
+                )
+            else:
+                fecha_gfs = f"{utc_a_lima(p.retrieved_at_utc):%d/%m a las %H:%M}"
+                st.markdown("- " + textos.texto("detalle_fuente", idioma, fecha=fecha_gfs, version=p.model_version))
 
     # -----------------------------------------------------------------------
     # Pestaña 2: Municipalidad (ranking + boletín descargable y WhatsApp)

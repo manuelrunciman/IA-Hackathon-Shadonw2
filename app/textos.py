@@ -94,6 +94,18 @@ TEXTOS = {
         "aviso_boton": "📢 Generar aviso",
         "aviso_copiar_ayuda": "Toca el ícono de copiar en la esquina derecha o compártelo por WhatsApp:",
         "aviso_whatsapp": "📲 Compartir aviso por WhatsApp",
+        "demo_sidebar_titulo": "Modo demostración",
+        "demo_toggle": "❄️ Demo: noche fría",
+        "demo_sidebar_ayuda": (
+            "Carga una noche fría real del invierno pasado ({inicio} al {fin}) usando el mismo "
+            "modelo de 3 km para mostrar heladas en el video. Solo para demostración."
+        ),
+        "demo_banner_titulo": "MODO DEMO · EJEMPLO HISTÓRICO ({inicio} al {fin})",
+        "demo_banner_cuerpo": (
+            "Esto es una noche fría histórica de invierno, NO es el pronóstico de hoy. "
+            "Prueba lugares altos como Chavín de Huántar, Pira o la provincia de Huari."
+        ),
+        "demo_detalle_fuente": "GFS histórico ({inicio} al {fin}, modo demo) · modelo `{version}`.",
     },
     # PENDIENTE DE REVISIÓN (T25 · validar con hablante de quechua ancashino)
     "qu": {
@@ -166,6 +178,17 @@ TEXTOS = {
         "aviso_boton": "📢 Willakuyta ruray",                                  # PENDIENTE DE REVISIÓN
         "aviso_copiar_ayuda": "Qillqata kupyay utaq WhatsAppman apachiy:",     # PENDIENTE DE REVISIÓN
         "aviso_whatsapp": "📲 Willakuyta WhatsAppman apachiy",                 # PENDIENTE DE REVISIÓN
+        "demo_sidebar_titulo": "Rikachiy modo",                                # PENDIENTE DE REVISIÓN
+        "demo_toggle": "❄️ Demo: chiri paqas",                                 # PENDIENTE DE REVISIÓN
+        "demo_sidebar_ayuda": (                                                # PENDIENTE DE REVISIÓN
+            "Ñawpaq chiri paqasta ({inicio} – {fin}) kikin 3 km modelowan rikachin. "
+            "Rikachiypaqllam."
+        ),
+        "demo_banner_titulo": "RIKACHIYLLA · ÑAWPAQ CHIRI PAQAS ({inicio} – {fin})",  # PENDIENTE DE REVISIÓN
+        "demo_banner_cuerpo": (                                                # PENDIENTE DE REVISIÓN
+            "Kayqa ñawpaq watamanta chiri paqasmi, MANAM kunan punchawpa willakuyninchu."
+        ),
+        "demo_detalle_fuente": "Ñawpaq GFS ({inicio} – {fin}, demo) · modelo `{version}`.",  # PENDIENTE DE REVISIÓN
     },
 }
 

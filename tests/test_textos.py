@@ -167,3 +167,48 @@ def test_app_arranca_en_modo_real_con_pronostico_sintetico(monkeypatch):
     at.radio(key="idioma_ui").set_value("qu").run(timeout=20)
     assert not at.exception
     assert any("QASA" in m.value for m in at.markdown)
+
+
+def test_modo_demo_noche_fria_muestra_aviso_historico(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    import servicio
+
+    lats = np.linspace(-10.26, -8.40, 70)
+    lons = np.linspace(-78.03, -77.10, 35)
+    static_falso = {
+        "dem": np.linspace(1500, 5500, 70 * 35).reshape(70, 35).astype(np.float32),
+        "wrf_lats": lats,
+        "wrf_lons": lons,
+        "gfs_lats": np.round(np.arange(-7.25, -11.25 - 1e-9, -0.25), 2),
+        "gfs_lons": np.round(np.arange(-79.0, -76.0 + 1e-9, 0.25), 2),
+    }
+    times_hist = np.array([f"20250712{h:02d}" for h in range(24)])
+    Y = np.full((24, 70, 35, 4), 271.15, dtype=np.float32)  # -2.0 °C
+    X = np.full((24, 17, 13, 4), 272.0, dtype=np.float32)
+    pron_actual = servicio.Pronostico(
+        Y=np.full((24, 70, 35, 4), 283.15, dtype=np.float32),
+        times=TIMES,
+        retrieved_at_utc=datetime(2026, 12, 1, 0, tzinfo=timezone.utc),
+        model_version="test-v1",
+        X=X,
+    )
+    pron_hist = servicio.Pronostico(
+        Y=Y,
+        times=times_hist,
+        retrieved_at_utc=datetime(2026, 12, 1, 0, tzinfo=timezone.utc),
+        model_version="test-v1",
+        X=X,
+        historico=True,
+    )
+
+    monkeypatch.setattr(servicio, "cargar_static", lambda *a, **kw: static_falso)
+    monkeypatch.setattr(servicio, "cargar_modelo", lambda *a, **kw: object())
+    monkeypatch.setattr(servicio, "pronostico_actual", lambda *a, **kw: pron_actual)
+    monkeypatch.setattr(servicio, "pronostico_historico", lambda *a, **kw: pron_hist)
+
+    at = AppTest.from_file(str(RAIZ / "app/main.py")).run(timeout=20)
+    assert not at.exception
+    at.sidebar.toggle(key="modo_demo_noche_fria").set_value(True).run(timeout=20)
+    assert not at.exception
+    assert any("NO es el pronóstico de hoy" in m.value for m in at.markdown)
+    assert any("HELADA" in m.value for m in at.markdown)
