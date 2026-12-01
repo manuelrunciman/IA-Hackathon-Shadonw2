@@ -1,0 +1,31 @@
+# Registro de experimentos
+
+Un cambio por experimento. Comparar siempre con la misma validación. Kaggle: revisar el cupo
+diario en la plataforma (el reto dice 10/día; una nota anterior decía 5).
+
+| # | Fecha | Commit / versión notebook | Pesos (archivo) | Cambio probado | RMSE RH | RMSE T | RMSE U | RMSE V | Score público | Decisión |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C | — | — | — | climatología por hora (score 0) | 17.18 | 2.01 | 2.26 | 1.95 | 0 | escala de comparación |
+| 0 | 25 nov | Starter-Notebook v3 (Gracia) | modelo.pt | baseline de la plantilla | | | | | 0.42782 | referencia |
+| 1 | 25 nov | Starter-Notebook 35e18e v2 (Gracia) | — | ajustes sobre el starter | | | | | 0.45278 | superado |
+| 2 | 26 nov | Fork of Starter-Notebook 35e18e v2 (Gracia) | model_final.pt | base GFS + gradiente de T por altura, RH física, relieve multiescala, viento vs ladera, 8 bloques dilatados (w=96), pérdida = métrica, EMA, 3 semillas, entrena con todo | 9.50 | 0.89 | 1.63 | 1.55 | **0.49423** | superado por #5 (val local 0.3719) |
+| 3 | 29 nov | shadonw-e1-gpu v2 (Manuel) | — | E1: ventana GFS [t-2…t+2] (horas futuras), resto igual a #2 | | | | | | sin correr: la GPU quedó en cola (T4) · reemplazado por #3b |
+| 3b | 30 nov | shadonw-e1-cpu v1 (Manuel) | model_final.pt (1 semilla, solo trn) | E1 en CPU, solo fase A (1 semilla, validación) | 9.72 | 0.89 | 1.63 | 1.54 | — | **no mejora**: val 0.3706 vs 0.3719 de #2 (pico 0.3729 en la época 13). Se descarta E1. RH vuelve a sobreajustar (9.31 en ép. 8 → 9.72) |
+| 4 | 30 nov | shadonw-e3-cpu v1 (Manuel) | — | E3: weight_decay 1e-4 → 1e-2 (frenar sobreajuste de RH), solo fase A en CPU | 9.46 | 0.89 | 1.63 | 1.55 | — | **empate**: val 0.3726 vs 0.3719 (+0.0007, dentro del ruido de 1 semilla; pico 0.3741 en ép. 14). RH apenas mejora (9.46 vs 9.50) |
+| 5 | 30 nov | shadonw-ens-{s10,s11,s20,s21}-cpu v1 + modelo #2 · repo 1257511 | models/model_final.pt (7 redes) | Ensamble: 3 redes de #2 (Gracia) + 4 semillas nuevas entrenadas con todo en CPU (s10, s11 wd 1e-4; s20, s21 wd 1e-2), promedio simple de las 7 | | | | | **0.49704** | **actual mejor** (+0.0028). Puesto 26 (1.º SciTeX 0.53031). La app usa estos mismos pesos |
+
+| 6 | 30 nov | scratchpad lgbm_viento.py (local) | — | LightGBM por píxel (residuo vs GFS) solo para U y V, 53 features (GFS t, t−1, t−2, t+1, relieve, climatología, hora), 1 de cada 5 horas, 200 árboles; mezcla con la red E3 | | | 1.893 | 1.783 | — | **descartado**: solo, peor que la red (U 1.89 vs 1.63); mezcla óptima 5 % → val 0.3727 vs 0.3724. Errores muy correlacionados con la red (0.84) |
+| 7 | 30 nov | shadonw-e4-cpu v1 / shadonw-e4b-cpu v1 | — | **Hallazgo: el WRF se reinicia cada día a las 00 UTC** (a las 00 UTC el error de viento es 0.3 y crece hora a hora). E4: ventana [00 UTC del día, t−6, t−3, t−2, t−1, t]; E4b: [00 UTC, t−2, t−1, t]; sin cruzar las 00 UTC. Solo fase A | | | | | — | **no mejora**: E4 0.3705 (U 1.647, V 1.549), E4b 0.3656. El inicio del día no ayuda a la red. Pero E4 tocó 0.3747 en la época 13 → ver #9 |
+
+| 8 | 30 nov | shadonw-ens-e4s30-cpu, -e4bs40-cpu, -e4cs50-cpu v1 | model_e4s30.pt, model_e4bs40.pt, model_e4cs50.pt | Mismas ventanas que E4 y E4b (y E4c: [00 UTC, t−12, t−6, t−3, t−2, t−1, t], sin validación propia), pero 1 semilla entrenada con TODOS los datos → pred_test_*.npy listos para enviar | | | | | — | **no se usan** (E4/E4b no superan 0.3726). e4cs50 quedó en cola: se puede detener |
+
+| 9 | 30 nov | shadonw-ens-ep13s60/s61/s62-cpu v1 | model_ep13s6x.pt | **Hallazgo: sobreentrenamiento al final.** En E1, E3, E4 y E4b la val toca su mejor punto en las épocas 13–14 y baja al llegar a 16 (E3 0.3741→0.3726; E4 0.3747→0.3705). 3 semillas del modelo de Gracia con 13 épocas y todos los datos (s60, s62 wd 1e-2; s61 wd 1e-4) | | | | | — | s60 y s61 listos (1 dic); s62 quedó en cola → ver #10 |
+
+
+| 10 | 1 dic | submission_9redes.csv (ref 59210886) | — (no se cambió models/model_final.pt) | Ensamble de 9: las 7 de #5 + ep13 s60 y s61, promedio simple. Las 3 redes de Gracia se predijeron en local con `app/modelo.py` (comprobado: reproduce pred_test_s10 de Kaggle con dif. máx. 6e-5) y se unió todo con `train/ensamblar.py` | | | | | **0.49711** | empate práctico con #5 (+0.00007, ruido). Puesto 31 de 58. Las semillas de 13 épocas no aportan en el ensamble |
+| 11 | 1 dic | shadonw-e5base-cpu, -e5w-cpu, -e5r-cpu v1 | — | **Hallazgo: Kaggle solo califica las horas 00, 03, …, 21 UTC** (sample_submission: 264 de 792 horas). Nueva métrica local VAL3 = misma fórmula solo en esas horas. E5-base: modelo de Gracia, 13 épocas, wd 1e-2 (referencia VAL3). E5-w: pérdida con peso 1 en horas calificadas y 0.3 en el resto. E5-r: mayo–junio pesan ×2 (el test es jul–ago, época seca). Solo fase A; guarda pred_val_*.npy y RMSE por hora | 9.40 / 9.47 / **9.32** | 0.877 / 0.872 / **0.871** | 1.598 / 1.618 / **1.588** | 1.521 / 1.528 / **1.512** | — | VAL3: base 0.3715 · w 0.3679 (**peor**, se descarta) · **r 0.3756 (+0.0041, mejor en todas las épocas 3–13)**. Promedio base+r: 0.3782. Error por hora: 00 UTC casi nulo en viento (reinicio del WRF); lo peor 09–12 UTC en RH y 21 UTC en viento. RH vuelve a sobreajustar desde la ép. 8 |
+| 12 | 1 dic | shadonw-ens-e5rs80…83-cpu v1 | model_e5rs8x.pt | E5-r (mayo–junio ×2, 13 épocas, wd 1e-2) entrenado con TODOS los datos, 4 semillas → sumar al ensamble de 9 y enviar | | | | | — | en curso |
+| 13 | 1 dic | sub9_rh_mas3.csv (ref 59217378) | — | Prueba de sesgo de humedad: en validación el modelo sale −3.2 puntos más seco (−9 cuando el aire real está a 90–100 %). Envío del ensamble de 9 con RH +3 | | | | | 0.49703 | **baja** vs 0.49711: en el test el sesgo es menor (~−1.5 estimado). Corrección máxima posible ~+0.001; aplicar +1.5 solo en el envío final |
+| 14 | 1 dic | shadonw-ens-e6s84-cpu v1 (s85 pendiente: límite de 5 sesiones CPU) | model_e6s84.pt | E6 = E5-r con todos los datos, guardando además la predicción de test en la época 8 (`pred_test_e6s84_ep8.npy`). Motivo: en E5-r la RH toca su mínimo en la ép. 8 (9.12) y sube a 9.32 en la 13, mientras T, U y V siguen mejorando. Ensamble final: RH de las redes en ép. 8, T/U/V de las de ép. 13 | | | | | — | en curso |
+
+Validación local = últimas 2 semanas de junio.
