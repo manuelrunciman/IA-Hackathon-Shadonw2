@@ -18,3 +18,6 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Único CSV publicable: datos sintéticos del ejemplo de producto
+!app/parcelas_ficticias.csv

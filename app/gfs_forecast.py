@@ -28,7 +28,7 @@ No la uses para bajar más data de entrenamiento ni para la submission de Kaggle
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import requests
@@ -98,8 +98,12 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
                           start_date, end_date)
         if start_date and i + chunk < len(pts):
             time.sleep(5)   # rangos largos pesan más en el límite de la API
+        if len(js) != len(sub):
+            raise ValueError("Open-Meteo devolvió menos/más puntos de los solicitados")
         for (a, b), j in zip(sub, js):
             h = j["hourly"]
+            if times is not None and times != h["time"]:
+                raise ValueError("Open-Meteo devolvió horas desalineadas entre puntos")
             times = h["time"]
             ws = np.array(h["wind_speed_10m"], dtype=float)
             wd = np.deg2rad(np.array(h["wind_direction_10m"], dtype=float))
@@ -126,10 +130,13 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
 def make_windows(X, times, k=3):
     """
     Arma ventanas [t-(k-1), ..., t] como en el starter: (H, k, 17, 13, 4).
-    Las primeras horas repiten la más cercana disponible.
+    Si falta una hora exacta, repite la hora actual (como el notebook entrenado).
     """
-    idx = np.arange(len(X))
-    win = np.stack([X[np.clip(idx - (k - 1 - j), 0, None)] for j in range(k)], axis=1)
+    dates = [datetime.strptime(str(t), "%Y%m%d%H") for t in times]
+    pos = {t: i for i, t in enumerate(dates)}
+    win = np.stack([np.stack([X[pos.get(t - timedelta(hours=lag), i)]
+                              for lag in range(k - 1, -1, -1)])
+                    for i, t in enumerate(dates)])
     return win, times
 
 
