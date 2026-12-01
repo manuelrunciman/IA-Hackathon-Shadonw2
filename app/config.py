@@ -14,7 +14,7 @@ MODELS = RAIZ / "models"                     # pesos finales
 STATIC = DATA / "static.npz"                 # dem, wrf_lats, wrf_lons, gfs_lats, gfs_lons
 # lo guarda train/submission_notebook.ipynb; se puede cambiar con la variable SHADONW_PESOS
 PESOS = Path(os.environ.get("SHADONW_PESOS", MODELS / "model_final.pt"))
-MODEL_VERSION = os.environ.get("SHADONW_VERSION", "gracia-v2-0.49423")   # cambiar junto con los pesos
+MODEL_VERSION = os.environ.get("SHADONW_VERSION", "ens7-0.49704")   # cambiar junto con los pesos
 
 LUGARES = APP / "lugares.json"               # centros poblados (OpenStreetMap) para elegir por nombre
 EJEMPLO_JSON = APP / "ejemplo.json"          # respuesta de ejemplo para avanzar la interfaz sin modelo
