@@ -1,0 +1,10 @@
+{
+  "valid_time_utc": "2026-11-25T09:00:00Z",
+  "retrieved_at_utc": "2026-11-24T15:00:00Z",
+  "model_version": "ejemplo-v1",
+  "resolution_km": 3,
+  "points": [
+    {"label": "A", "status": "ok", "cell": [12, 10], "temperature_c": -1.0},
+    {"label": "B", "status": "ok", "cell": [13, 10], "temperature_c": 2.0}
+  ]
+}

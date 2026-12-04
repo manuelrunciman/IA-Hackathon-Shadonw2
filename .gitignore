@@ -20,3 +20,6 @@ venv/
 .env
 .streamlit/secrets.toml
 kaggle.json
+
+# Editor (configuración personal)
+.vscode/
