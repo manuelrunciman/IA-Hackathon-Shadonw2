@@ -1,6 +1,13 @@
-numpy>=1.24
-pandas>=2.0
-matplotlib>=3.7
-requests>=2.31
-torch>=2.1
+# Versiones con las que se probó la app (Python 3.13)
+numpy==2.5.3
+pandas==3.0.5
+matplotlib==3.11.2
+requests==2.34.2
+torch==2.15.0
+streamlit==1.68.0
+streamlit-folium==0.28.1
+folium==1.0.0
+branca==0.8.2
+pytest==9.1.1
+# Para el notebook de train/. Fija aquí la versión que uses en el entrenamiento.
 jupyter>=1.0

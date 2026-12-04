@@ -1,0 +1,5 @@
+{
+  "adaptador": "starter_cnn",
+  "pesos": "modelo.pt",
+  "normalizacion": "norm.npz"
+}
