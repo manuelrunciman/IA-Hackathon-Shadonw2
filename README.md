@@ -1,4 +1,4 @@
-# Qasa Alerta · heladas a 3 km en la Cordillera Blanca
+# Shadonw · heladas a 3 km en la Cordillera Blanca
 
 **Para quién:** agricultores y familias del Callejón de Huaylas, y las municipalidades que les avisan.
 **Qué decide:** si esta noche hay que proteger cultivos y animales, y antes de qué hora.
@@ -6,11 +6,13 @@
 Toma el GFS actual (27 km, Open-Meteo), lo lleva a 3 km con nuestro modelo de Kaggle y muestra:
 
 - Semáforo de helada por lugar, con una frase de decisión (castellano y runasimi).
-- Mapa del modelo a 3 km frente al GFS a 27 km; al tocar un punto se ven ambos valores.
+- Mapa del modelo a 3 km frente al GFS a 27 km; al tocar se ve el nombre del sitio (OpenStreetMap) o sus coordenadas, y ambos valores.
 - Consulta A/B de dos lugares o dos noches.
-- Vista municipal con boletín en PNG y texto para WhatsApp.
+- Vista municipal con boletín en PNG, texto para WhatsApp y una versión ligera (HTML sin JavaScript) para celulares básicos.
 - Aviso redactado con IA (opcional), con cifras validadas; sin clave usa plantillas.
 - Modo demo con una noche fría pasada guardada en disco.
+- Compatible con lectores de pantalla (TalkBack, VoiceOver): encabezados, etiquetas y datos también en texto.
+- Botón "Usar mi ubicación" en el mapa (pide permiso; necesita https o localhost).
 
 **Video pitch:** _PENDIENTE_
 **Integrantes:** _PENDIENTE_
@@ -66,7 +68,7 @@ app/gfs_forecast.py    el de la plantilla oficial, sin cambios
 - El GFS se guarda en caché y se refresca cada 3 h; si Open-Meteo falla se usa la última descarga.
 - Semáforo con temperatura a 2 m: rojo ≤ 0 °C, ámbar ≤ 4 °C. Solo se muestran noches completas.
 - Cada lugar usa la celda de 3 km más cercana; su altitud puede diferir de la del pueblo.
-- Las coordenadas de los lugares son aproximadas y el texto en quechua es un borrador por revisar.
+- Las coordenadas de los lugares son aproximadas. El quechua de Áncash está por validar (ver QUECHUA.md).
 - `gfs_forecast.py` solo se usa en el producto, nunca para entrenar.
 
 Pruebas: `python -m pytest tests`

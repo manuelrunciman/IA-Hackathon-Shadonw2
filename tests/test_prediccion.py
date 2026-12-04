@@ -59,3 +59,37 @@ def test_cifra_en_unidad_equivocada():
         x = {**r, "nivel": nivel, "tmin_c": t}
         assert aviso.validar(textos.plantilla(x, "es"), x)[0]
         assert textos.plantilla(x, "qu")
+
+
+def test_nombre_de_un_punto(monkeypatch):
+    from nucleo import geo
+    assert geo.mas_cercano(-9.1217, -77.6042, [])[0] == "Nevado Huascarán"
+
+    class R:
+        def __init__(self, d): self.d = d
+        def raise_for_status(self): pass
+        def json(self): return {"address": self.d}
+
+    monkeypatch.setattr(geo.requests, "get", lambda *a, **k: R({"village": "Ejemplo", "county": "X"}))
+    assert geo.nombre_osm(-9.3, -77.5) == "Ejemplo"
+    monkeypatch.setattr(geo.requests, "get", lambda *a, **k: R({"county": "X", "road": "Y"}))
+    assert geo.nombre_osm(-9.3, -77.5) is None
+
+
+def test_boletin_ligero_sin_javascript():
+    from datetime import date
+    from nucleo import boletin, estilo
+    f = [dict(lugar="Carhuaz", nivel="verde", tmin_c=6.4, hora_tmin="05:00", hora_inicio_riesgo=None, altitud_m=2650)]
+    html = boletin.pagina_ligera(f, date(2026, 12, 4), "es")
+    assert "Carhuaz" in html and "<script" not in html and len(html.encode()) < 5000
+    assert "<table" in estilo.tabla(f, textos.T["es"])
+
+
+def test_quechua_sin_mezclas_y_tabla_accesible():
+    from nucleo import estilo
+    qu = " ".join([str(v) for v in textos.T["qu"].values()] + list(textos.DECISION["qu"].values()))
+    for mal in ("amanu", "captin", "A y B", "chakraykita y", "Taapakuy", " o ishkay"):
+        assert mal not in qu
+    assert set(textos.T["es"]) == set(textos.T["qu"])
+    f = [dict(lugar="Carhuaz", nivel="rojo", tmin_c=-1.0, hora_tmin="05:00", altitud_m=2650)]
+    assert 'scope="row"' in estilo.tabla(f, textos.T["es"])

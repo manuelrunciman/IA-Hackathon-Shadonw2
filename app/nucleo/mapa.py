@@ -1,4 +1,6 @@
 """Mapa Folium: modelo 3 km vs GFS 27 km, con la misma escala de color."""
+import html
+
 import numpy as np
 import folium
 from branca.colormap import LinearColormap
@@ -20,32 +22,37 @@ def campo(x, idx, var):
     return np.hypot(s[..., 2], s[..., 3]).max(axis=0) * 3.6
 
 
-def construir(valores, lat, lon, var, limites, lugares=(), seleccion=None):
+def construir(valores, lat, lon, var, limites, lugares=(), seleccion=None, etiqueta=None, hitos=()):
     """limites = [[lat_sur, lon_oeste], [lat_norte, lon_este]] de la zona del modelo."""
     nombre, colores, vmin, vmax = ESCALAS[var]
     escala = LinearColormap(colores, vmin=vmin, vmax=vmax, caption=nombre)
-    dlat = np.abs(np.diff(lat, axis=0)).mean() / 2
-    dlon = np.abs(np.diff(lon, axis=1)).mean() / 2
     (s, w), (n, e) = limites
-    rasgos = []
-    for i in range(lat.shape[0]):
-        for j in range(lat.shape[1]):
-            a, b = max(lat[i, j] - dlat, s), min(lat[i, j] + dlat, n)
-            c, d = max(lon[i, j] - dlon, w), min(lon[i, j] + dlon, e)
-            if a >= b or c >= d:
-                continue
-            rasgos.append({"type": "Feature", "properties": {"c": escala(float(valores[i, j]))},
-                           "geometry": {"type": "Polygon", "coordinates": [[[c, a], [d, a], [d, b], [c, b], [c, a]]]}})
-    m = folium.Map(location=[(s + n) / 2, (w + e) / 2], zoom_start=9, tiles="OpenStreetMap")
+    # Una sola imagen de 70x35 píxeles: mucho más liviana que dibujar celda por celda.
+    # Cada píxel toma la celda más cercana de la grilla de origen (3 km o 27 km), sin suavizar.
+    lats, lons = np.linspace(s, n, 70), np.linspace(w, e, 35)
+    fila = np.abs(lat[:, 0][None] - lats[:, None]).argmin(axis=1)
+    col = np.abs(lon[0, :][None] - lons[:, None]).argmin(axis=1)
+    rgba = np.array([[escala.rgba_floats_tuple(float(v)) for v in f] for f in valores[np.ix_(fila, col)]])
+    medio_lat, medio_lon = (n - s) / 69 / 2, (e - w) / 34 / 2
+
+    m = folium.Map(location=[(s + n) / 2, (w + e) / 2], zoom_start=9, tiles="OpenStreetMap", prefer_canvas=True)
     m.fit_bounds(limites)
-    folium.GeoJson({"type": "FeatureCollection", "features": rasgos},
-                   style_function=lambda f: {"fillColor": f["properties"]["c"], "fillOpacity": 0.68,
-                                             "weight": 0.2, "color": "#ffffff"}).add_to(m)
+    folium.raster_layers.ImageOverlay(
+        rgba, bounds=[[s - medio_lat, w - medio_lon], [n + medio_lat, e + medio_lon]],
+        origin="lower", opacity=0.68, mercator_project=True).add_to(m)
+    m.get_root().header.add_child(folium.Element("<style>.leaflet-image-layer{image-rendering:pixelated}</style>"))
     for l in lugares:
         folium.CircleMarker([l["lat"], l["lon"]], radius=4, color="#111111", fill=True,
                             fill_color="#ffffff", fill_opacity=1, tooltip=l["nombre"]).add_to(m)
     if seleccion:
-        folium.CircleMarker(seleccion, radius=10, color="#111111", weight=4, fill=False).add_to(m)
+        folium.CircleMarker(
+            seleccion, radius=10, color="#111111", weight=4, fill=False,
+            tooltip=folium.Tooltip(html.escape(etiqueta), permanent=True, direction="top") if etiqueta else None,
+        ).add_to(m)
+    for nombre, tipo, la, lo in hitos:
+        if limites[0][0] <= la <= limites[1][0] and limites[0][1] <= lo <= limites[1][1]:
+            folium.CircleMarker((la, lo), radius=6, weight=2, color="#2B4250", fill=True, fill_opacity=1,
+                                fill_color="#FFFFFF" if tipo == "nevado" else "#3FA7D6", tooltip=nombre).add_to(m)
     return m
 
 
