@@ -1,0 +1,488 @@
+[
+ {
+  "nombre": "Aija",
+  "distrito": "Aija",
+  "provincia": "Aija",
+  "lat": -9.7802,
+  "lon": -77.6108,
+  "altitud_m": 3355,
+  "fuente": "OpenStreetMap (place, node 4375504269)"
+ },
+ {
+  "nombre": "Huacllán",
+  "distrito": "Huacllán",
+  "provincia": "Aija",
+  "lat": -9.7979,
+  "lon": -77.6755,
+  "altitud_m": 3090,
+  "fuente": "OpenStreetMap (place, node 4376759736)"
+ },
+ {
+  "nombre": "La Merced",
+  "distrito": "La Merced",
+  "provincia": "Aija",
+  "lat": -9.7354,
+  "lon": -77.6165,
+  "altitud_m": 3791,
+  "fuente": "OpenStreetMap (distrito, relation 1953276)"
+ },
+ {
+  "nombre": "Chacas",
+  "distrito": "Chacas",
+  "provincia": "Asunción",
+  "lat": -9.1621,
+  "lon": -77.3661,
+  "altitud_m": 3346,
+  "fuente": "OpenStreetMap (place, node 2906214042)"
+ },
+ {
+  "nombre": "Aquia",
+  "distrito": "Aquia",
+  "provincia": "Bolognesi",
+  "lat": -10.0745,
+  "lon": -77.1447,
+  "altitud_m": 4262,
+  "fuente": "OpenStreetMap (place, node 3781157831)"
+ },
+ {
+  "nombre": "Cajacay",
+  "distrito": "Cajacay",
+  "provincia": "Bolognesi",
+  "lat": -10.1548,
+  "lon": -77.4389,
+  "altitud_m": 2651,
+  "fuente": "OpenStreetMap (place, way 623709363)"
+ },
+ {
+  "nombre": "Chiquián",
+  "distrito": "Chiquián",
+  "provincia": "Bolognesi",
+  "lat": -10.152,
+  "lon": -77.1568,
+  "altitud_m": 3741,
+  "fuente": "OpenStreetMap (place, node 752838044)"
+ },
+ {
+  "nombre": "Huasta",
+  "distrito": "Huasta",
+  "provincia": "Bolognesi",
+  "lat": -10.1236,
+  "lon": -77.1464,
+  "altitud_m": 3555,
+  "fuente": "OpenStreetMap (place, node 4659692123)"
+ },
+ {
+  "nombre": "Ticllos",
+  "distrito": "Ticllos",
+  "provincia": "Bolognesi",
+  "lat": -10.2536,
+  "lon": -77.1902,
+  "altitud_m": 3588,
+  "fuente": "OpenStreetMap (distrito, relation 1953357)"
+ },
+ {
+  "nombre": "Carhuaz",
+  "distrito": "Carhuaz",
+  "provincia": "Carhuaz",
+  "lat": -9.2817,
+  "lon": -77.6463,
+  "altitud_m": 2870,
+  "fuente": "OpenStreetMap (place, node 316181077)"
+ },
+ {
+  "nombre": "Marcará",
+  "distrito": "Marcará",
+  "provincia": "Carhuaz",
+  "lat": -9.3226,
+  "lon": -77.6039,
+  "altitud_m": 2882,
+  "fuente": "OpenStreetMap (distrito, relation 1953292)"
+ },
+ {
+  "nombre": "Pariahuanca",
+  "distrito": "Pariahuanca",
+  "provincia": "Carhuaz",
+  "lat": -9.365,
+  "lon": -77.5807,
+  "altitud_m": 3046,
+  "fuente": "OpenStreetMap (distrito, relation 1953312)"
+ },
+ {
+  "nombre": "Shilla",
+  "distrito": "Shilla",
+  "provincia": "Carhuaz",
+  "lat": -9.2315,
+  "lon": -77.6251,
+  "altitud_m": 3187,
+  "fuente": "OpenStreetMap (distrito, relation 1953348)"
+ },
+ {
+  "nombre": "Vicos",
+  "distrito": "Vicos",
+  "provincia": "Carhuaz",
+  "lat": -9.3285,
+  "lon": -77.5533,
+  "altitud_m": 3328,
+  "fuente": "OpenStreetMap (place, node 805874170)"
+ },
+ {
+  "nombre": "Cochabamba",
+  "distrito": "San Luis",
+  "provincia": "Carlos Fermín Fitzcarrald",
+  "lat": -9.0789,
+  "lon": -77.3194,
+  "altitud_m": 3042,
+  "fuente": "OpenStreetMap (place, node 4398528722)"
+ },
+ {
+  "nombre": "San Luis",
+  "distrito": "San Luis",
+  "provincia": "Carlos Fermín Fitzcarrald",
+  "lat": -9.0944,
+  "lon": -77.3291,
+  "altitud_m": 3432,
+  "fuente": "OpenStreetMap (place, node 2906202727)"
+ },
+ {
+  "nombre": "Huanchay",
+  "distrito": "Huanchay",
+  "provincia": "Huaraz",
+  "lat": -9.7236,
+  "lon": -77.8185,
+  "altitud_m": 2812,
+  "fuente": "OpenStreetMap (distrito, relation 1953258)"
+ },
+ {
+  "nombre": "Huaraz",
+  "distrito": "Huaraz",
+  "provincia": "Huaraz",
+  "lat": -9.5299,
+  "lon": -77.529,
+  "altitud_m": 3187,
+  "fuente": "OpenStreetMap (place, node 272367389)"
+ },
+ {
+  "nombre": "Acopampa",
+  "distrito": "Independencia",
+  "provincia": "Huaraz",
+  "lat": -9.5346,
+  "lon": -77.5677,
+  "altitud_m": 3531,
+  "fuente": "OpenStreetMap (place, node 3801887899)"
+ },
+ {
+  "nombre": "Llupa",
+  "distrito": "Independencia",
+  "provincia": "Huaraz",
+  "lat": -9.5161,
+  "lon": -77.4769,
+  "altitud_m": 3428,
+  "fuente": "OpenStreetMap (place, node 3780984077)"
+ },
+ {
+  "nombre": "Pitec",
+  "distrito": "Independencia",
+  "provincia": "Huaraz",
+  "lat": -9.5064,
+  "lon": -77.4412,
+  "altitud_m": 3900,
+  "fuente": "OpenStreetMap (place, node 3781115101)"
+ },
+ {
+  "nombre": "Unchus",
+  "distrito": "Independencia",
+  "provincia": "Huaraz",
+  "lat": -9.5202,
+  "lon": -77.4919,
+  "altitud_m": 3428,
+  "fuente": "OpenStreetMap (place, node 3749795918)"
+ },
+ {
+  "nombre": "Jangas",
+  "distrito": "Jangas",
+  "provincia": "Huaraz",
+  "lat": -9.4006,
+  "lon": -77.5772,
+  "altitud_m": 2979,
+  "fuente": "OpenStreetMap (distrito, relation 1953274)"
+ },
+ {
+  "nombre": "Olleros",
+  "distrito": "Olleros",
+  "provincia": "Huaraz",
+  "lat": -9.667,
+  "lon": -77.4663,
+  "altitud_m": 3562,
+  "fuente": "OpenStreetMap (place, node 1438643226)"
+ },
+ {
+  "nombre": "Pariacoto",
+  "distrito": "Pariacoto",
+  "provincia": "Huaraz",
+  "lat": -9.5593,
+  "lon": -77.8906,
+  "altitud_m": 1293,
+  "fuente": "OpenStreetMap (distrito, relation 1953311)"
+ },
+ {
+  "nombre": "Pira",
+  "distrito": "Pira",
+  "provincia": "Huaraz",
+  "lat": -9.581,
+  "lon": -77.7073,
+  "altitud_m": 3789,
+  "fuente": "OpenStreetMap (distrito, relation 1953315)"
+ },
+ {
+  "nombre": "Taricá",
+  "distrito": "Tarica",
+  "provincia": "Huaraz",
+  "lat": -9.3936,
+  "lon": -77.5754,
+  "altitud_m": 2979,
+  "fuente": "OpenStreetMap (place, node 3801085757)"
+ },
+ {
+  "nombre": "Chavín de Huántar",
+  "distrito": "Chavín de Huántar",
+  "provincia": "Huari",
+  "lat": -9.5886,
+  "lon": -77.1777,
+  "altitud_m": 3702,
+  "fuente": "OpenStreetMap (place, node 775791982)"
+ },
+ {
+  "nombre": "Huari",
+  "distrito": "Huari",
+  "provincia": "Huari",
+  "lat": -9.3485,
+  "lon": -77.1722,
+  "altitud_m": 3681,
+  "fuente": "OpenStreetMap (place, node 845344693)"
+ },
+ {
+  "nombre": "Huántar",
+  "distrito": "Huántar",
+  "provincia": "Huari",
+  "lat": -9.452,
+  "lon": -77.1764,
+  "altitud_m": 3865,
+  "fuente": "OpenStreetMap (place, node 2657577587)"
+ },
+ {
+  "nombre": "Succha",
+  "distrito": "Huántar",
+  "provincia": "Huari",
+  "lat": -9.4565,
+  "lon": -77.157,
+  "altitud_m": 3165,
+  "fuente": "OpenStreetMap (place, node 3790157876)"
+ },
+ {
+  "nombre": "Masin",
+  "distrito": "Masin",
+  "provincia": "Huari",
+  "lat": -9.3657,
+  "lon": -77.0967,
+  "altitud_m": 3050,
+  "fuente": "OpenStreetMap (distrito, relation 1953293)"
+ },
+ {
+  "nombre": "San Marcos",
+  "distrito": "San Marcos",
+  "provincia": "Huari",
+  "lat": -9.5241,
+  "lon": -77.1572,
+  "altitud_m": 3244,
+  "fuente": "OpenStreetMap (place, node 845344692)"
+ },
+ {
+  "nombre": "Malvas",
+  "distrito": "Malvas",
+  "provincia": "Huarmey",
+  "lat": -9.9295,
+  "lon": -77.6579,
+  "altitud_m": 3288,
+  "fuente": "OpenStreetMap (distrito, relation 1953288)"
+ },
+ {
+  "nombre": "Caraz",
+  "distrito": "Caraz",
+  "provincia": "Huaylas",
+  "lat": -9.0485,
+  "lon": -77.8101,
+  "altitud_m": 2292,
+  "fuente": "OpenStreetMap (place, node 288399269)"
+ },
+ {
+  "nombre": "Huallanca",
+  "distrito": "Huallanca",
+  "provincia": "Huaylas",
+  "lat": -8.8191,
+  "lon": -77.8629,
+  "altitud_m": 1635,
+  "fuente": "OpenStreetMap (distrito, relation 1953257)"
+ },
+ {
+  "nombre": "Huata",
+  "distrito": "Huata",
+  "provincia": "Huaylas",
+  "lat": -9.0161,
+  "lon": -77.8619,
+  "altitud_m": 2955,
+  "fuente": "OpenStreetMap (distrito, relation 1953265)"
+ },
+ {
+  "nombre": "Huaylas",
+  "distrito": "Huaylas",
+  "provincia": "Huaylas",
+  "lat": -8.8723,
+  "lon": -77.8928,
+  "altitud_m": 2717,
+  "fuente": "OpenStreetMap (distrito, relation 1953267)"
+ },
+ {
+  "nombre": "Mato",
+  "distrito": "Mato",
+  "provincia": "Huaylas",
+  "lat": -8.9588,
+  "lon": -77.8922,
+  "altitud_m": 3068,
+  "fuente": "OpenStreetMap (distrito, relation 1953295)"
+ },
+ {
+  "nombre": "Pamparomás",
+  "distrito": "Pamparomás",
+  "provincia": "Huaylas",
+  "lat": -9.0725,
+  "lon": -77.9815,
+  "altitud_m": 3290,
+  "fuente": "OpenStreetMap (place, node 4746883758)"
+ },
+ {
+  "nombre": "Pueblo Libre",
+  "distrito": "Pueblo Libre",
+  "provincia": "Huaylas",
+  "lat": -9.1513,
+  "lon": -77.8184,
+  "altitud_m": 3161,
+  "fuente": "OpenStreetMap (distrito, relation 1953319)"
+ },
+ {
+  "nombre": "Cashapampa",
+  "distrito": "Santa Cruz",
+  "provincia": "Huaylas",
+  "lat": -8.9573,
+  "lon": -77.7777,
+  "altitud_m": 3269,
+  "fuente": "OpenStreetMap (place, node 1374910833)"
+ },
+ {
+  "nombre": "Yuracmarca",
+  "distrito": "Yuracmarca",
+  "provincia": "Huaylas",
+  "lat": -8.7377,
+  "lon": -77.904,
+  "altitud_m": 1919,
+  "fuente": "OpenStreetMap (distrito, relation 1953368)"
+ },
+ {
+  "nombre": "Piscobamba",
+  "distrito": "Piscobamba",
+  "provincia": "Mariscal Luzuriaga",
+  "lat": -8.8653,
+  "lon": -77.3576,
+  "altitud_m": 3267,
+  "fuente": "OpenStreetMap (place, node 1439200466)"
+ },
+ {
+  "nombre": "Pomabamba",
+  "distrito": "Pomabamba",
+  "provincia": "Pomabamba",
+  "lat": -8.8205,
+  "lon": -77.4604,
+  "altitud_m": 3115,
+  "fuente": "OpenStreetMap (place, node 1369203527)"
+ },
+ {
+  "nombre": "Cotaparaco",
+  "distrito": "Cotaparaco",
+  "provincia": "Recuay",
+  "lat": -9.994,
+  "lon": -77.5877,
+  "altitud_m": 3482,
+  "fuente": "OpenStreetMap (distrito, relation 1953244)"
+ },
+ {
+  "nombre": "Cátac",
+  "distrito": "Cátac",
+  "provincia": "Recuay",
+  "lat": -9.8018,
+  "lon": -77.4311,
+  "altitud_m": 3643,
+  "fuente": "OpenStreetMap (place, node 287347821)"
+ },
+ {
+  "nombre": "Recuay",
+  "distrito": "Recuay",
+  "provincia": "Recuay",
+  "lat": -9.722,
+  "lon": -77.4562,
+  "altitud_m": 3532,
+  "fuente": "OpenStreetMap (place, node 287346439)"
+ },
+ {
+  "nombre": "Ticapampa",
+  "distrito": "Ticapampa",
+  "provincia": "Recuay",
+  "lat": -9.7584,
+  "lon": -77.4438,
+  "altitud_m": 3568,
+  "fuente": "OpenStreetMap (distrito, relation 1953356)"
+ },
+ {
+  "nombre": "Mancos",
+  "distrito": "Mancos",
+  "provincia": "Yungay",
+  "lat": -9.1903,
+  "lon": -77.7123,
+  "altitud_m": 2672,
+  "fuente": "OpenStreetMap (distrito, relation 1953289)"
+ },
+ {
+  "nombre": "Ranrahirca",
+  "distrito": "Ranrahirca",
+  "provincia": "Yungay",
+  "lat": -9.1732,
+  "lon": -77.7229,
+  "altitud_m": 2617,
+  "fuente": "OpenStreetMap (place, node 3737814331)"
+ },
+ {
+  "nombre": "Yanama",
+  "distrito": "Yanama",
+  "provincia": "Yungay",
+  "lat": -9.0209,
+  "lon": -77.471,
+  "altitud_m": 3635,
+  "fuente": "OpenStreetMap (distrito, relation 1953360)"
+ },
+ {
+  "nombre": "Musho",
+  "distrito": "Yungay",
+  "provincia": "Yungay",
+  "lat": -9.1697,
+  "lon": -77.6725,
+  "altitud_m": 3136,
+  "fuente": "OpenStreetMap (place, node 3790608106)"
+ },
+ {
+  "nombre": "Yungay",
+  "distrito": "Yungay",
+  "provincia": "Yungay",
+  "lat": -9.1398,
+  "lon": -77.7446,
+  "altitud_m": 2952,
+  "fuente": "OpenStreetMap (place, node 288398785)"
+ }
+]
