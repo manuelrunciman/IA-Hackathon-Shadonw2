@@ -120,23 +120,50 @@ with cuerpo:
         st.markdown(estilo.cielo(r, t, textos.decision(r, idioma), chico), unsafe_allow_html=True)
 
 
+    MI_ZONA = "__mi_zona__"
+
     # Solo se dibuja la vista elegida: un mapa creado en una pestaña oculta calcula mal los toques
-    vista = st.segmented_control(t["seccion"], range(4), default=0, format_func=lambda k: t["pestanas"][k],
-                                 key="vista", label_visibility="collapsed", width="stretch") or 0
+    # ?vista=municipio en la dirección abre directo esa sección. Es comodidad, no control de acceso.
+    inicio = {"lugar": 0, "mapa": 1, "comparar": 2, "municipio": 3}.get(st.query_params.get("vista"), 0)
+    vista = st.segmented_control(t["seccion"], range(4), default=inicio, format_func=lambda k: t["pestanas"][k],
+                                 key="vista", label_visibility="collapsed", width="stretch")
+    vista = inicio if vista is None else vista
     st.markdown(f'<div class="solo-lector" role="heading" aria-level="2">{t["pestanas"][vista]}</div>',
                 unsafe_allow_html=True)
 
     if vista == 0:
         # ?lugar=Carhuaz en la URL abre directo ese lugar (útil para compartir)
         inicial = st.query_params.get("lugar")
-        nombre = st.selectbox(t["lugar"], nombres, index=nombres.index(inicial) if inicial in nombres else 0,
-                          key="pueblo")
+        st.session_state.setdefault("elegido", inicial if inicial in nombres else nombres[0])
+
+        posicion = ubicacion.boton(t)
+        if posicion:
+            # se redondea a unos 100 m: basta para la celda de 3 km y no se guarda la posición exacta
+            st.session_state["yo"] = [round(posicion[0], 3), round(posicion[1], 3)]
+            st.session_state["elegido"] = MI_ZONA
+        yo, opciones, zona = st.session_state.get("yo"), nombres, None
+        if yo:
+            if (est["lat"].min() <= yo[0] <= est["lat"].max()) and (est["lon"].min() <= yo[1] <= est["lon"].max()):
+                i, j = celda(est, yo[0], yo[1])
+                cerca = min(lugares, key=lambda l: geo.distancia_km(yo[0], yo[1], l["lat"], l["lon"]))
+                zona = dict(nombre=t["mi_zona"].format(lugar=cerca["nombre"]), provincia=cerca["provincia"],
+                            lat=yo[0], lon=yo[1], i=i, j=j, altitud=int(round(est["dem"][i, j])))
+                opciones = [MI_ZONA] + nombres
+            else:
+                st.info(t["fuera"])
+        if st.session_state["elegido"] not in opciones:
+            st.session_state["elegido"] = nombres[0]
+        st.session_state["pueblo"] = st.session_state["elegido"]
+        nombre = st.selectbox(t["lugar"], opciones, key="pueblo",
+                              format_func=lambda n: zona["nombre"] if n == MI_ZONA else n,
+                              on_change=lambda: st.session_state.update(elegido=st.session_state["pueblo"]))
         noche = elegir_noche("n1")
-        r = resumen(nombre, noche)
+        l = zona if nombre == MI_ZONA else por_nombre[nombre]
+        r = riesgo.resumen(sal, horas, todas[noche], l, noche)
         semaforo(r)
-        idx, l = todas[noche], por_nombre[nombre]
+        idx = todas[noche]
         temps = [round(float(v), 1) for v in sal[idx, l["i"], l["j"], 1] - 273.15]
-        st.markdown(estilo.franja(temps, [horas[k] for k in idx], [riesgo.nivel(v) for v in temps]),
+        st.markdown(estilo.horas_noche(temps, [horas[k] for k in idx], [riesgo.nivel(v) for v in temps], t),
                     unsafe_allow_html=True)
         st.markdown(f'<div class="linea"><div>{t["humedad"]} <b>{r["humedad_pct"]} %</b></div>'
                     f'<div>{t["viento"]} <b>{r["viento_max_kmh"]} km/h</b></div>'
@@ -155,7 +182,7 @@ with cuerpo:
                              else aviso.redactar(r, idioma))
             if demo:
                 texto = f"[{t['demo_aviso']}] {texto}"
-            texto += f"\nShadonw. {t['f_pronostico']}: Open-Meteo.com (GFS)."
+            texto += f"\n{t['no_oficial']}\n{t['f_pronostico']}: Open-Meteo.com (GFS)."
             st.code(texto, language=None, wrap_lines=True)
             st.link_button(t["whatsapp"], "https://wa.me/?text=" + quote(texto), type="primary")
             st.caption(f"{t['origen']}: {origen}. {t['nota']}")
@@ -163,21 +190,15 @@ with cuerpo:
     if vista == 1:
         noche_m = elegir_noche("n2")
         var = st.selectbox(t["variable"], list(mapa.ESCALAS), format_func=lambda v: t[f"{v}_var"])
-        escala = st.radio(t["escala"], ["3 km", "27 km"], horizontal=True,
-                          format_func=lambda e: t["modelo"] if e == "3 km" else t["gfs"])
+        ver_gfs = st.toggle(t["comparar_gfs"], key="ver_gfs")
         limites = [[float(est["lat"].min()), float(est["lon"].min())],
                    [float(est["lat"].max()), float(est["lon"].max())]]
         idx = todas[noche_m]
         fino, grueso = mapa.campo(sal, idx, var), mapa.campo(gfs, idx, var)
-        if escala == "3 km":
-            valores, la, lo = fino, est["lat"], est["lon"]
-        else:
+        if ver_gfs:
             valores, la, lo = grueso, est["glat"], est["glon"]
-
-        posicion = ubicacion.boton(t)
-        if posicion:
-            # se redondea a unos 100 m: basta para la celda de 3 km y no se envía la posición exacta
-            st.session_state["yo"] = st.session_state["punto"] = [round(posicion[0], 3), round(posicion[1], 3)]
+        else:
+            valores, la, lo = fino, est["lat"], est["lon"]
 
         # punto tocado: nombre local, si no OpenStreetMap, si no solo la posición
         sel = st.session_state.get("punto")
@@ -198,7 +219,7 @@ with cuerpo:
         m = mapa.construir(valores, la, lo, var, limites, lugares, sel, nombre_sel or coords, geo.HITOS)
         st.caption(f"{t['toca']} {t['mapa_voz']}")
         salida = st_folium(m, use_container_width=True, height=460, returned_objects=["last_clicked"],
-                           key=f"mapa-{escala}-{var}-{noche_m}-{demo}-{st.session_state.get('yo')}")
+                           key=f"mapa-{ver_gfs}-{var}-{noche_m}-{demo}")
         st.markdown(mapa.leyenda(var, t[f"{var}_var"]), unsafe_allow_html=True)
         st.markdown(f'<div class="claves"><i class="k-nevado" aria-hidden="true"></i>{t["nevado"]}'
                     f'<i class="k-laguna" aria-hidden="true"></i>{t["laguna"]}'
@@ -212,7 +233,6 @@ with cuerpo:
             gi, gj = celda_gfs(est, sel[0], sel[1])
             st.markdown(
                 f'<div class="punto" role="status">'
-                + (f'<small>{t["tu_ubicacion"]}</small><br>' if sel == st.session_state.get("yo") else "")
                 + f'<b role="heading" aria-level="3">{escape(nombre_sel or t["posicion"])}</b>'
                 f'<div>{coords}, {int(est["dem"][i, j])} m</div>'
                 f'<div>{escape(t["cerca"].format(lugar=cercano[0], km=f"{cercano[1]:.1f}"))}</div></div>',
@@ -220,7 +240,7 @@ with cuerpo:
             st.caption(t[f"{var}_var"])
             a, b = st.columns(2)
             a.metric(t["modelo"], f"{fino[i, j]:.1f}")
-            b.metric(t["gfs"], f"{grueso[gi, gj]:.1f}", f"{grueso[gi, gj] - fino[i, j]:+.1f}", delta_color="off")
+            b.metric(t["mundial"], f"{grueso[gi, gj]:.1f}")
         elif sel:
             st.info(t["fuera"])
 
@@ -255,6 +275,8 @@ with cuerpo:
         txt = boletin.texto(filas, noche_u, idioma, demo)
         png = boletin.imagen(filas, noche_u, idioma, demo)
         st.link_button(t["whatsapp"], "https://wa.me/?text=" + quote(txt), type="primary")
+        st.download_button(f"{t['descargar']} CSV", boletin.tabla_csv(filas, noche_u, idioma, demo),
+                           f"shadonw_{noche_u}.csv", "text/csv")
         with st.expander(t["boletin"]):
             st.image(png)
             c1, c2 = st.columns(2)

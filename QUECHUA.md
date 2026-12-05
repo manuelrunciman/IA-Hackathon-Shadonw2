@@ -31,6 +31,10 @@ revise una persona quechuahablante de la zona.** Las palabras base salen de las 
 | Compara dos lugares o dos noches. | Ishkay markata, ishkay paqasta iwalatsiy. |
 | Los dos enfrían igual. | A-wan B iwallam alalan. |
 | Cerca de {lugar} | {lugar} kuchunchaw |
+| Pronóstico automático, no es un aviso oficial; consulta a SENAMHI. | Shadonw automático pronósticom. Manam oficial willakuytsu; SENAMHI willakuyninta rikay. |
+| Temperatura durante la noche | Paqas alalay |
+| La más fría | Masta alalan |
+| Comparar con el pronóstico de 27 km | 27 km pronósticowan iwalatsiy |
 | Usar mi ubicación | Maychaw kanqaata rikay |
 | Tu ubicación | Maychaw kanqayki |
 | El mapa es visual; usa Municipio. | Mapaqa rikaylapaqmi. Datokunata liyipaq Municipio nishqanman yaykuy. |

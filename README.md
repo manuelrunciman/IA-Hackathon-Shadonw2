@@ -8,11 +8,11 @@ Toma el GFS actual (27 km, Open-Meteo), lo lleva a 3 km con nuestro modelo de Ka
 - Semáforo de helada por lugar, con una frase de decisión (castellano y runasimi).
 - Mapa del modelo a 3 km frente al GFS a 27 km; al tocar se ve el nombre del sitio (OpenStreetMap) o sus coordenadas, y ambos valores.
 - Consulta A/B de dos lugares o dos noches.
-- Vista municipal con boletín en PNG, texto para WhatsApp y una versión ligera (HTML sin JavaScript) para celulares básicos.
+- Vista municipal con boletín en PNG, texto para WhatsApp, tabla CSV para informes y una versión ligera (HTML sin JavaScript) para celulares básicos.
 - Aviso redactado con IA (opcional), con cifras validadas; sin clave usa plantillas.
 - Modo demo con una noche fría pasada guardada en disco.
 - Compatible con lectores de pantalla (TalkBack, VoiceOver): encabezados, etiquetas y datos también en texto.
-- Botón "Usar mi ubicación" en el mapa (pide permiso; necesita https o localhost).
+- Botón "Usar mi ubicación" en Mi lugar: pronóstico de tu zona (pide permiso; necesita https o localhost).
 
 **Video pitch:** _PENDIENTE_
 **Integrantes:** _PENDIENTE_
@@ -28,7 +28,8 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-Abre http://localhost:8501. Desde un celular en la misma red usa la "Network URL" de la terminal.
+Abre http://localhost:8501.
+Municipalidades: `http://localhost:8501/?vista=municipio` abre directo su sección (todos ven la misma información). Desde un celular en la misma red usa la "Network URL" de la terminal.
 
 Opcional: define `ANTHROPIC_API_KEY` para el aviso con IA (modelo configurable con `AVISO_MODELO`).
 

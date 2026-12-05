@@ -93,3 +93,31 @@ def test_quechua_sin_mezclas_y_tabla_accesible():
     assert set(textos.T["es"]) == set(textos.T["qu"])
     f = [dict(lugar="Carhuaz", nivel="rojo", tmin_c=-1.0, hora_tmin="05:00", altitud_m=2650)]
     assert 'scope="row"' in estilo.tabla(f, textos.T["es"])
+
+
+def test_horas_de_la_noche_y_aviso_no_oficial():
+    from nucleo import boletin, estilo
+    horas = [datetime(2026, 7, 1, 18) + timedelta(hours=k) for k in range(14)]
+    temps = [8.0] * 14
+    temps[11] = -1.2                      # 05:00, fuera de los cortes de 3 horas
+    html = estilo.horas_noche(temps, horas, [riesgo.nivel(v) for v in temps], textos.T["es"])
+    assert html.count("<li") == 6 and "05:00" in html and "-1.2°" in html and "La más fría" in html
+    f = [dict(lugar="Carhuaz", nivel="verde", tmin_c=6.4, hora_tmin="05:00", hora_inicio_riesgo=None, altitud_m=2650)]
+    for i in ("es", "qu"):
+        assert textos.T[i]["no_oficial"] in boletin.texto(f, horas[0].date(), i)
+        assert textos.T[i]["no_oficial"] in boletin.pagina_ligera(f, horas[0].date(), i)
+
+
+def test_csv_municipio():
+    import csv
+    from datetime import date
+    from nucleo import boletin
+    base = dict(provincia="Carhuaz", altitud_m=2650, hora_tmin="05:00", hora_inicio_riesgo=None,
+                humedad_pct=70, viento_max_kmh=9)
+    f = [dict(base, lugar="Carhuaz", nivel="verde", tmin_c=6.4), dict(base, lugar="Recuay", nivel="rojo", tmin_c=-1.0)]
+    crudo = boletin.tabla_csv(f, date(2026, 12, 4), "es", demo=True)
+    assert crudo.startswith(b"\xef\xbb\xbf")
+    filas = list(csv.DictReader(crudo.decode("utf-8-sig").splitlines()))
+    assert [r["pueblo"] for r in filas] == ["Recuay", "Carhuaz"]  # primero el de más riesgo
+    assert filas[0]["minima_c"] == "-1.0" and filas[0]["datos"] == "demo"
+    assert filas[0]["advertencia"] == textos.T["es"]["no_oficial"]

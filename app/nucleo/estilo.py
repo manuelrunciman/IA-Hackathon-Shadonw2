@@ -87,7 +87,7 @@ html, body, .stApp, .stMarkdown, label, button p, input {font-family:'Nunito',sa
 .marca i {display:inline-block; width:26px; height:26px; margin-right:10px; background:__CHAKANA__ center/contain no-repeat}
 .paisaje {height:76px; background:__PAISAJE__ center bottom/cover no-repeat; border-radius:16px; position:relative; margin-bottom:14px}
 .paisaje::after {content:""; position:absolute; left:12px; right:12px; bottom:-8px; height:8px; background:__PALLAY__ repeat-x}
-.linea b, .ejes, .num, [data-testid="stMetricValue"], .puntos b {font-family:'Lexend',sans-serif; font-variant-numeric:tabular-nums}
+.linea b, .num, [data-testid="stMetricValue"], .puntos b {font-family:'Lexend',sans-serif; font-variant-numeric:tabular-nums}
 .stMarkdown table.tabla {width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid #D8E8F0; border-radius:16px; overflow:hidden; margin:10px 0 16px; direction:ltr}
 .stMarkdown .tabla th, .stMarkdown .tabla td {border:0; border-bottom:1px solid #E4EEF4; padding:11px 8px; text-align:left; vertical-align:middle; line-height:1.3; overflow-wrap:break-word}
 .stMarkdown .tabla thead th {background:#E3F0F7; color:#2C5871; font-size:.8rem; font-weight:700; padding-top:10px; padding-bottom:10px; vertical-align:bottom}
@@ -127,12 +127,14 @@ header[data-testid="stHeader"] {background:transparent}
 .cielo.chico .dec {font-size:1.05rem}
 .cielo.rojo i {position:absolute; top:-14px; width:7px; height:7px; border-radius:50%; background:#fff; z-index:-1; animation:caer 9s linear infinite}
 @keyframes caer {to {transform:translate(14px,380px)}}
-.horas {display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; align-items:end; height:96px; margin:14px 0 2px}
-.horas span {display:block; border-radius:99px; transform-origin:bottom; animation:subir .6s ease-out both}
-@keyframes subir {from {transform:scaleY(0)}}
-.horas .verde, .puntos .verde {background:#7CB9A4} .horas .ambar, .puntos .ambar {background:#EBC46A} .horas .rojo, .puntos .rojo {background:#CF7187}
-.horas .min {outline:2px solid #2C5871; outline-offset:1px}
-.ejes {display:flex; justify-content:space-between; font-size:.85rem; color:#4D6878}
+.titulo-noche {font-weight:700; font-size:1.05rem; color:#2C5871; margin:16px 0 8px}
+.stMarkdown ul.noche {display:grid; grid-template-columns:repeat(3,1fr); gap:8px; list-style:none; padding:0; margin:0}
+.stMarkdown ul.noche li {margin:0; padding:8px 4px; text-align:center; border-radius:14px; background:#fff; border:1px solid #D8E8F0; border-top:6px solid; line-height:1.35}
+.noche span, .noche small {display:block; font-size:.85rem; color:#3F5A6B} .noche b {display:block; font:700 1.5rem 'Lexend',sans-serif; color:#2B4250}
+.stMarkdown ul.noche li.verde {border-top-color:#7CB9A4} .stMarkdown ul.noche li.ambar {border-top-color:#EBC46A} .stMarkdown ul.noche li.rojo {border-top-color:#CF7187}
+.stMarkdown ul.noche li.min {background:#E3F0F7; border-left-color:#2C5871; border-right-color:#2C5871; border-bottom-color:#2C5871}
+.noche .min small {font-weight:700; color:#2C5871}
+.puntos .verde {background:#7CB9A4} .puntos .ambar {background:#EBC46A} .puntos .rojo {background:#CF7187}
 .linea {display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:14px 0 4px; background:#ffffffb3; border-radius:16px; padding:10px 14px} .linea b {white-space:nowrap}
 .puntos span {display:inline-block; width:12px; height:12px; border-radius:50%; margin:0 6px 0 14px}
 .fuentes {background:#ffffffd9; border-radius:18px; padding:12px 14px; font-size:.92rem; line-height:1.6; color:#3F5A6B}
@@ -141,7 +143,7 @@ header[data-testid="stHeader"] {background:transparent}
 [data-testid="stButtonGroup"] button[kind$="Active"] {background-color:#D5E8F2}
 [data-testid="stToggle"], [data-testid="stCheckbox"] {background:#ffffffd9; border-radius:99px; padding:6px 12px}
 [data-testid="stExpander"] details {background:#ffffffcc; border-radius:16px}
-@media (prefers-reduced-motion:reduce) {.horas span, .cielo i {animation:none} .cielo i {display:none}}
+@media (prefers-reduced-motion:reduce) {.cielo i {animation:none} .cielo i {display:none}}
 </style>""".replace("__CHAKANA__", CHAKANA).replace("__PAISAJE__", PAISAJE).replace("__PUYAS__", PUYAS).replace("__ESCARCHA__", ESCARCHA).replace("__CERROS__", CERROS).replace("__NEVADOS__", NEVADOS).replace("__PALLAY__", PALLAY)
 
 
@@ -156,14 +158,12 @@ def cielo(r, t, decision, chico=False):
             f'<div class="dec">{decision}</div></div>')
 
 
-def franja(temps, horas, niveles):
-    """Una barra por hora de la noche. Más baja = más frío (escala fija de -8 a 18 °C)."""
+def horas_noche(temps, horas, niveles, t):
+    """Cada 3 horas (18, 21, 00, 03, 06) más la hora más fría, con el número escrito."""
     k_min = min(range(len(temps)), key=lambda k: temps[k])
-    barras = "".join(
-        f'<span class="{n}{" min" if k == k_min else ""}" title="{h:%H:%M}  {v:.1f} °C" '
-        f'style="height:{min(100, max(8, (v + 8) / 26 * 100)):.0f}%"></span>'
-        for k, (v, h, n) in enumerate(zip(temps, horas, niveles)))
-    ejes = "".join(f"<div>{horas[k]:%H}h  {temps[k]:.0f}°</div>" for k in (0, len(temps) // 2, len(temps) - 1))
-    lectura = ", ".join(f"{h:%H:%M}: {v:.0f} °C" for h, v in zip(horas, temps))
-    return (f'<div class="horas" aria-hidden="true">{barras}</div><div class="ejes" aria-hidden="true">{ejes}</div>'
-            f'<p class="solo-lector">{lectura}</p>')
+    elegidas = sorted({k for k, h in enumerate(horas) if h.hour % 3 == 0} | {k_min})
+    fichas = "".join(
+        f'<li class="{niveles[k]}{" min" if k == k_min else ""}"><span>{horas[k]:%H:%M}</span><b>{temps[k]:.1f}°</b>'
+        f'<small>{t["mas_fria"] if k == k_min else t[niveles[k]]}</small></li>' for k in elegidas)
+    return f'<div class="titulo-noche" role="heading" aria-level="3">{t["temp_noche"]}</div><ul class="noche">{fichas}</ul>'
+
