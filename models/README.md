@@ -14,3 +14,9 @@ Link a los pesos (solo si no están en esta carpeta): [pegar link]
 - 4 redes entrenadas en notebooks de CPU en paralelo con todos los datos (feb–jun): s10, s11 (weight_decay 1e-4) y s20, s21 (1e-2).
 CNN con bloques dilatados (ancho 96, ventana GFS t−2, t−1, t). Todas comparten la misma normalización (MU, SD, CLIM, ...).
 `app/modelo.py` (`cargar`) promedia las 7 redes, igual que la submission. Se unieron con `train/ensamblar.py`.
+
+## Cómo lo carga la app (Streamlit)
+
+`models/modelo.json` usa el adaptador `app/prediccion/adaptadores/ensamble_shadonw.py`, que reutiliza `app/modelo.py`.
+`model_final.pt` ya trae la normalización, así que **no hace falta `norm.npz`** ni correr `preparar_modelo.py`.
+Comprobado el 8 dic: la predicción por la app coincide con `app/modelo.py` (dif. máx. 1e-4) y los 66 tests pasan.

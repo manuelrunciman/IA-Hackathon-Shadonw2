@@ -1,5 +1,5 @@
 {
-  "adaptador": "starter_cnn",
-  "pesos": "modelo.pt",
-  "normalizacion": "norm.npz"
+  "adaptador": "ensamble_shadonw",
+  "pesos": "model_final.pt",
+  "normalizacion": "model_final.pt"
 }
