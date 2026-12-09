@@ -15,7 +15,8 @@ Toma el GFS actual (27 km, Open-Meteo), lo lleva a 3 km con nuestro modelo de Ka
 - Botón "Usar mi ubicación" en Mi lugar: pronóstico de tu zona (pide permiso; necesita https o localhost).
 
 **Video pitch:** _PENDIENTE_
-**Integrantes:** _PENDIENTE_
+**Integrantes:** Carlos Miguel Bances Santamaria, Daniel Arturo Samanamud Patricio, Domingo Manuel Runciman Lavinto, Gracia Rebeca Contreras Trujillo
+**Kaggle:** envío final 0.51307 (público), ver `train/final_051307/`
 
 ## Instalar y ejecutar
 
@@ -24,7 +25,7 @@ Python 3.12 o superior.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-# copia static.npz (pestaña Data de Kaggle) en data/
+# copia static.npz (pestaña Data de la competencia en Kaggle) en data/  ← único archivo que no viene en el repo
 streamlit run app/streamlit_app.py
 ```
 
@@ -35,23 +36,31 @@ Opcional: define `ANTHROPIC_API_KEY` para el aviso con IA (modelo configurable c
 
 ## Modelo
 
+Hay dos modelos y conviene no confundirlos:
+
+| | App (este repo, en vivo) | Envío final de Kaggle |
+|---|---|---|
+| Qué es | Ensamble de 7 redes CNN dilatadas | Mezcla de 5 familias + 2 correcciones con árboles (más de 240 modelos) |
+| Score público | 0.49704 | **0.51307** |
+| Archivos | `models/model_final.pt` (44.6 MB, trae la normalización) | `train/final_051307/` (código) + dataset de Kaggle (pesos) |
+| Cómo se comprueba | `pytest tests` (66 pruebas) | `replay_blend20.py` → REPLAY_PASS, 646 800 filas sin diferencias |
+
+La app usa el ensamble porque corre en CPU en segundos con el GFS de Open-Meteo; el blend de Kaggle
+necesita predicciones previas y cientos de modelos. Detalle del envío final: [`train/final_051307/README.md`](train/final_051307/README.md).
+
 | Archivo | Qué es |
 |---|---|
-| `models/modelo.pt` | Pesos de la submission final (solo `state_dict`) |
-| `models/norm.npz` | Normalización y climatología, calculadas desde `train.npz` |
-| `models/modelo.json` | Qué adaptador y archivos carga la app |
-| `train/submission_notebook.ipynb` | Entrenamiento reproducible |
+| `models/model_final.pt` | Pesos del ensamble de 7 redes que usa la app |
+| `models/modelo.json` | Adaptador que carga la app (`ensamble_shadonw`) |
+| `app/prediccion/adaptadores/ensamble_shadonw.py` | Conecta `model_final.pt` con la app (reutiliza `app/modelo.py`) |
+| `app/demo/noche_fria.npz` | Noche fría guardada para el modo demo |
+| `train/submission_notebook.ipynb`, `train/entrenar.py` | Entrenamiento del ensamble |
+| `train/final_051307/` | Envío final 0.51307: código, manifiestos y replay |
 
-La primera vez, o al cambiar de pesos (necesita `train.npz`, `test.npz` y `static.npz` en `data/`):
+No hace falta preparar nada: los pesos y la noche demo ya están en el repo. Para regenerar la noche demo:
+`python app/preparar_demo.py`.
 
-```bash
-python app/preparar_modelo.py                              # genera models/norm.npz
-python app/preparar_modelo.py --verificar submission.csv   # debe decir COINCIDE
-python app/preparar_demo.py                                # regenera la noche demo
-```
-
-**Mejorar el modelo.** Misma arquitectura que el starter: reemplaza `modelo.pt` y repite los tres comandos.
-Otra arquitectura: añade `app/prediccion/adaptadores/mi_modelo.py` con una clase `Predictor` y cambia
+**Cambiar de modelo.** Añade `app/prediccion/adaptadores/mi_modelo.py` con una clase `Predictor` y cambia
 `"adaptador"` en `models/modelo.json`. El frontend no se toca.
 
 ## Estructura
@@ -72,4 +81,4 @@ app/gfs_forecast.py    el de la plantilla oficial, sin cambios
 - Las coordenadas de los lugares son aproximadas. El quechua de Áncash está por validar (ver QUECHUA.md).
 - `gfs_forecast.py` solo se usa en el producto, nunca para entrenar.
 
-Pruebas: `python -m pytest tests`
+Pruebas: `python -m pytest tests` (66 pruebas; probado con Python 3.14 el 8 dic 2026)

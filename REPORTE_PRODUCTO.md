@@ -10,21 +10,29 @@ instrucciones del repositorio.
 
 ## 1. ¿Qué modelo o arquitectura usaron?
 
-Para el nuevo archivo `blend_mix32_v7_8s_viento_fuerte.csv` se utilizó una arquitectura **U-Net residual multiescala con un mecanismo de atención** (`Net1B`). La red trabaja con 45 canales de características de entrada. Estos incluyen información de distintas horas del GFS, estadísticas de ventanas históricas de 24 y 48 horas, variables derivadas y características del relieve. También se aplica una corrección física de temperatura según la diferencia entre el DEM y su versión suavizada. El coeficiente de esta corrección se ajusta utilizando únicamente los datos de entrenamiento.
+Usamos **dos modelos**, cada uno para lo que sirve mejor:
 
-La predicción final no corresponde únicamente a la nueva red: se combina con el archivo previo `mix32`. La nueva predicción aporta un 12 % para humedad relativa (RH), 18 % para temperatura (T), 25 % para la componente U del viento y 25 % para la componente V. Para RH, además, se limita el resultado al rango de 0 a 100 %. El código configura ocho semillas (42, 101, 202, 303, 404, 505, 606 y 707). El puntaje público reportado para este CSV es **0.51003**. Los archivos proporcionados no permiten confirmar el valor de la función de pérdida final, el score de validación local de esta mezcla ni el tiempo de inferencia.
+**Envío final de Kaggle (0.51307 público).** Una mezcla ponderada de cinco familias de redes y dos correcciones con modelos de árboles:
+`Base = 0.74·P + 0.03·1C (3 semillas) + 0.04·seq24 (3) + 0.05·v11 ConvNeXt diurno (5) + 0.14·v12 diurno (20)`;
+después, T/U/V se corrigen con `0.65·V6-Tab + 0.35·V5-A` (LightGBM, XGBoost y CatBoost sobre residuales, con un factor
+distinto para 00 UTC y para 03–21 UTC); RH se limita a [0, 100]. P es el blend anterior del equipo (0.51029). Son 247
+pesos identificados por SHA-256. El CSV se verifica bit a bit con `train/final_051307/replay/replay_blend20.py`
+(REPLAY_PASS, 646 800 filas sin diferencias).
 
-  ----------------------------------- ----------------------------------------
+**Modelo de la app (0.49704 público).** Ensamble de 7 CNN con bloques residuales dilatados (ancho 96): reciben el GFS en
+t−2, t−1 y t, la hora del día y el relieve (DEM y sus derivadas); predicen la anomalía sobre la climatología horaria
+y se promedian. Es el que corre en vivo porque es rápido en CPU y no necesita predicciones previas.
 
-| Característica | Detalle |
-| :--- | :--- |
-| **Arquitectura** | U-Net residual multiescala con atención (`Net1B`), combinada con el archivo previo `mix32`. |
-| **Parámetros / tamaño de los pesos** | 2 620 692 parámetros por red, calculados a partir de `Net1B(width=64)`. El tamaño de los archivos de pesos no está especificado. |
-| **Score en el leaderboard público** | **0.51003**, para `blend_mix32_v7_8s_viento_fuerte.csv`, según el resultado compartido por el equipo. |
-| **Score en validación local** | No especificado para esta mezcla en los archivos proporcionados. |
-| **Tiempo de inferencia (24 horas de pronóstico) y hardware** | No especificados para esta versión. |
+Validación: corte temporal (entrenamiento hasta mediados de junio, validación después) y la métrica **VAL3**, calculada
+solo en las horas que califica Kaggle (00, 03, …, 21 UTC). Historial completo en `experimentos/registro.md`.
 
-  ----------------------------------- ----------------------------------------
+| Característica | Envío de Kaggle | App |
+| :--- | :--- | :--- |
+| **Arquitectura** | Blend de 5 familias de redes + 2 stackers de árboles | Ensamble de 7 CNN residuales dilatadas |
+| **Parámetros / tamaño de los pesos** | 247 archivos, 1.1 GB (dataset de Kaggle `danielsamanamud/shadonw-blend-adaptador`) | 1 552 436 parámetros por red × 7; 44.6 MB (`models/model_final.pt`) |
+| **Score en el leaderboard público** | **0.51307** | 0.49704 |
+| **Score en validación local** | Sin VAL3 independiente para la mezcla final; los componentes se eligieron con validación fuera de muestra (`reportes/`) | VAL3 ≈ 0.37–0.38 para sus redes (registro, exp. #11) |
+| **Tiempo de inferencia (24 h) y hardware** | No es para tiempo real; el replay tarda unos 2 min en CPU | **7.8 s** para 24 horas en CPU (AMD Ryzen 5 7520U, sin GPU) |
 
 ## 2. ¿Para quién es y qué problema le resuelve?
 
@@ -48,10 +56,16 @@ Además, la aplicación reúne la comparación de dos lugares, un semáforo de h
 
 La aplicación descrita en la documentación obtiene el pronóstico GFS actual desde Open-Meteo y lo organiza para procesarlo con el modelo. La salida se utiliza para generar mapas de humedad, temperatura y viento en una grilla de aproximadamente 3 km. Después, la aplicación consulta los valores por ubicación, convierte la temperatura de kelvin a grados Celsius, muestra la hora en horario de Lima y presenta el nivel del semáforo. También permite comparar mapas GFS y de mayor resolución, y generar rankings y boletines para las municipalidades.
 
-El archivo `blend_mix32_v7_8s_viento_fuerte.csv` corresponde a una nueva combinación de predicciones para Kaggle. Los scripts proporcionados explican cómo se construye esa combinación, pero no demuestran que sus ocho semillas y ponderaciones ya estén integradas en los pesos que carga la aplicación. La documentación anterior de la app describe un modelo de siete redes; por ello, esa actualización debe verificarse antes de afirmar que la aplicación utiliza la nueva versión. La documentación del producto también describe un aviso opcional redactado por un modelo de lenguaje: sus valores numéricos se validan y, si no coinciden con los datos, no hay clave disponible o la respuesta tarda más de ocho segundos, se utiliza una plantilla fija.
+La app carga `models/model_final.pt` mediante el adaptador `app/prediccion/adaptadores/ensamble_shadonw.py`; la salida es
+idéntica a la de `app/modelo.py`, el mismo código que generó la submission de 0.49704. El aviso opcional redactado por un
+modelo de lenguaje no puede introducir cifras: sus valores se validan y, si no coinciden, no hay clave o tarda más de ocho
+segundos, se usa una plantilla fija.
 
 ## 6. Limitaciones y próximos pasos
 
-Durante el desarrollo se realizaron distintas pruebas y verificaciones para evaluar las arquitecturas, las características de entrada y el comportamiento del modelo. También se probaron diferentes configuraciones y combinaciones de predicciones para mejorar el resultado en Kaggle. El mejor puntaje público reportado hasta el momento es 0.51003.
-
-A pesar de estas mejoras, todavía es necesario validar el desempeño del modelo con estaciones meteorológicas reales y comprobar que la aplicación utilice los pesos correspondientes a la versión más reciente.
+- El modelo emula al WRF; todavía no se ha validado contra estaciones meteorológicas en campo.
+- La temperatura a 2 m no es la del suelo: los umbrales del semáforo (0 °C y 4 °C) deben ajustarse con agricultores y por cultivo.
+- La app usa el ensamble de 0.49704, no el blend de 0.51307: el blend necesita cientos de modelos y predicciones previas.
+- El 74 % del blend final (P) es una predicción guardada; sus pesos originales no están en el paquete, así que el CSV se verifica exacto pero no se reentrena completo de cero.
+- El quechua de Áncash está pendiente de revisión por hablantes.
+- Próximos pasos: validar con estaciones, destilar el blend en una sola red para la app y enviar avisos programados a las municipalidades.
