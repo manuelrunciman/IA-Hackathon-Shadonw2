@@ -1,22 +1,24 @@
-# Data de la competencia (se baja de Kaggle, no se sube a GitHub)
+# Data de la competencia (no se sube)
 data/*
 !data/README.md
 *.npz
 *.csv
+*.zip
+# Estos dos SÍ se suben: los necesita el producto
+!models/norm.npz
+!app/demo/noche_fria.npz
 
-# Caché del GFS y salidas del producto
 gfs_cache.npz
-salidas/
-
-# Python
+app/cache/
+app/salidas/
 __pycache__/
 *.pyc
+.pytest_cache/
 .ipynb_checkpoints/
 .venv/
 venv/
-
-# Claves y entorno
 .env
+.streamlit/secrets.toml
 kaggle.json
 
 # Editor (configuración personal)

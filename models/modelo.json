@@ -1,0 +1,5 @@
+{
+  "adaptador": "blend_kaggle",
+  "pesos": "model_final.pt",
+  "normalizacion": "blend_051307.npz"
+}

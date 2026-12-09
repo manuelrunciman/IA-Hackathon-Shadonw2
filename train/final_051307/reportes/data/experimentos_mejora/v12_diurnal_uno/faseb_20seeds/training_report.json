@@ -1,0 +1,52 @@
+{
+  "1010": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1111": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1212": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1313": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1414": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1515": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1616": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1717": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1818": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  },
+  "1919": {
+    "epochs": 13,
+    "steps": 2392,
+    "peak_reserved_GiB": 0.287109375
+  }
+}

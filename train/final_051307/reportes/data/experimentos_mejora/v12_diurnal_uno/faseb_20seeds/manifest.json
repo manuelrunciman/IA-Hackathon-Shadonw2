@@ -1,0 +1,332 @@
+{
+  "checkpoints": {
+    "42_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_42_RH.pt",
+      "sha256": "fec137e82bc5bae00f4a3c81bd7df5bced8de616c4e0fc57443cc148c5b858aa"
+    },
+    "42_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_42_T.pt",
+      "sha256": "f0af18ae54d9379ed4884cc968166e19bfea92a09c1bb35b10467aa819d7e904"
+    },
+    "42_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_42_U.pt",
+      "sha256": "6dcacce91cc5356ead492b519655fb7ff703c4a0f748b7c3c6ca0711570718f4"
+    },
+    "42_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_42_V.pt",
+      "sha256": "e45a26d48eb12994869b486d076c1b266d758d36890d1323d7bdbb713171bb14"
+    },
+    "101_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_101_RH.pt",
+      "sha256": "71e4624144ad4a03e9acb9b794b209495e02851ae71b0cedcc9626c79f7c6e99"
+    },
+    "101_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_101_T.pt",
+      "sha256": "0ac32388e7abe92a4ae37069e603ec7e0aed2dacf7efc771f7d37e27c09e97a4"
+    },
+    "101_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_101_U.pt",
+      "sha256": "4cf4f572580e5111c6c706b8e5bae4a359958e895c8fd3051cc2b9f3be71b02d"
+    },
+    "101_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_101_V.pt",
+      "sha256": "a23aacbd24813834f8cc437b414548d7d5c9be323e69875867924e2ce251bbe5"
+    },
+    "202_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_202_RH.pt",
+      "sha256": "5af30fe98a863de748228a95547a88eeaf24e9745f847d809ec05d0b275ea5f7"
+    },
+    "202_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_202_T.pt",
+      "sha256": "bbc2e80d1999383f63be3924a10777c3f9d253668ef5555ffaee70dda7f4b032"
+    },
+    "202_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_202_U.pt",
+      "sha256": "1ca13558bb96c5ed1c810089933857719dfca527b28d62441fdc012c5414feaa"
+    },
+    "202_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_202_V.pt",
+      "sha256": "c776d75cf8d0389b61b7287cd14c1ba53c9382ece810687a376774aafff132ea"
+    },
+    "303_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_303_RH.pt",
+      "sha256": "6a24c41bb1660f97ebb2818403ea60b1407923dbd8b155e26670edcab434fa73"
+    },
+    "303_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_303_T.pt",
+      "sha256": "65002f001d6f12671886b7f9b1163baa094ce07ea759a1bc8f218f417a45294b"
+    },
+    "303_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_303_U.pt",
+      "sha256": "4e7e624ad8f62f278d46281d3eb1262a830420674c391e38969bc88d28bdf5b6"
+    },
+    "303_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_303_V.pt",
+      "sha256": "0d7b146dfc5cf9d4119a51c6b4b795209c7ad9f98cd023fb2a78d4a2439cf4ed"
+    },
+    "404_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_404_RH.pt",
+      "sha256": "1a40396566b05d6c196e8de2f94b6bbf0e69c540ab202b6a10229f509f83a21d"
+    },
+    "404_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_404_T.pt",
+      "sha256": "082be69aad86a0df58e1e0b3ccd3d8a103231ab99ee086f4b9ab8ced45b9e11b"
+    },
+    "404_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_404_U.pt",
+      "sha256": "0677b58e796fb4db258123ceb35873a4be81db5a4cd9e0075add7e47fb42f602"
+    },
+    "404_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_5seeds/checkpoints/seed_404_V.pt",
+      "sha256": "1700de788c98c0921e1253e51e2db62b3ff79b3895c1c2a89b4bbf64516d8d9a"
+    },
+    "505_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_505_RH.pt",
+      "sha256": "86e50cb6771c765fc939aaff2b90f7cec6190e0f1beda983f2a58a20324300b8"
+    },
+    "505_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_505_T.pt",
+      "sha256": "92b1eb3f35be6e7447799d928280915b429c3324b14ae01fcbc5c80e860986c6"
+    },
+    "505_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_505_U.pt",
+      "sha256": "5bc434c57740015797d8a241a1d2fd96e04779e044af9d9db791a0e91cac7314"
+    },
+    "505_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_505_V.pt",
+      "sha256": "40854f6c4922575ed9bb63f9165a471694f8fc10b864708dbdb3e524a1832a56"
+    },
+    "606_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_606_RH.pt",
+      "sha256": "57b713da692f37b2693ab9f4908e819bc886aacd68ea7f9ac19ef619dcaee344"
+    },
+    "606_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_606_T.pt",
+      "sha256": "61ec6094056c5f34f0baef4a64b105121e8af6aef92825a3ab8eb1f65b0fae5e"
+    },
+    "606_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_606_U.pt",
+      "sha256": "08fe4954fd0ba4d5425d75a43532d22a5f2404bd122f86117e5b9b029ef5d44d"
+    },
+    "606_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_606_V.pt",
+      "sha256": "8a78b52a5805b456706f0c7af44841f96602754015a4121256e6bac8602c0bae"
+    },
+    "707_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_707_RH.pt",
+      "sha256": "20193c80660018bbb227af6c82dbe53355ff982773a58364b18cb1e0e5dae1a1"
+    },
+    "707_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_707_T.pt",
+      "sha256": "b0da75f9b3c47c03cfc6412543e08d3b485f5015c946576f3fdd4517fbffb43f"
+    },
+    "707_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_707_U.pt",
+      "sha256": "ddb85a22f32901becba39256f651a9e27e9bcfeb055f731faf1dd097c044fc44"
+    },
+    "707_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_707_V.pt",
+      "sha256": "79b7dc3e54fcb1dd53b7321a5860abd02e822f9ddab175a3e19cc34f69faadb9"
+    },
+    "808_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_808_RH.pt",
+      "sha256": "04cbd11bf2ea1e88c28e801aa894437f13e7c3fa829ccf5fef3e919de3f056f6"
+    },
+    "808_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_808_T.pt",
+      "sha256": "ca630d212336462a84ffad2cd7a3e7684b47ce4333bf8bfe8be55247fd2fb388"
+    },
+    "808_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_808_U.pt",
+      "sha256": "e379919ef5a86786d50cffbe12f829d26f48546eb96183a15b0173e535b439e5"
+    },
+    "808_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_808_V.pt",
+      "sha256": "3f39d059836d45ba329288e1bbe746a7416a79e41460ef886aa14ee50f4f7ea1"
+    },
+    "909_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_909_RH.pt",
+      "sha256": "7852a90dba549455eb99ca7d65435e4cac47628573c3df4d6d59008ac2481b34"
+    },
+    "909_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_909_T.pt",
+      "sha256": "55bc598da43d5575394d8633ecfa6f0ca44e7d9d2fcf78c71d251f825b172185"
+    },
+    "909_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_909_U.pt",
+      "sha256": "3564e4733793e4c18ec40655b26844f79663adb16608d7ee4c878583c8933ba1"
+    },
+    "909_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/checkpoints/seed_909_V.pt",
+      "sha256": "9b40590b7313488eb5428b664c3d2923c5a7075ba4016b9e05ac4b9b44d5b38d"
+    },
+    "1010_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1010_RH.pt",
+      "sha256": "f4ca385c87987c15f1346702a887a0552ab585f8c74c0d53cb515817d5530401"
+    },
+    "1010_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1010_T.pt",
+      "sha256": "44b020867f310592eff5ca12349f8af6f3552e3586d9e2f523bac480fbe15d27"
+    },
+    "1010_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1010_U.pt",
+      "sha256": "b39a6b56457abace784104cf7f7caf0160fe5a0b6a6b8f9d5a690700819f4114"
+    },
+    "1010_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1010_V.pt",
+      "sha256": "46eb3b1d374667307149ea9cf32405a38cb96ab45549e892832cdfa3290b9c8f"
+    },
+    "1111_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1111_RH.pt",
+      "sha256": "2279f112620f79b3d424da6efa18d86aea78faa839373e2f11ea024dce741a40"
+    },
+    "1111_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1111_T.pt",
+      "sha256": "a25ea58f6a05171a4bdd186578aa9b759c7e2951d0601ef5c1fe174dd5da3cff"
+    },
+    "1111_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1111_U.pt",
+      "sha256": "84f4eb7af802533663d841d67e63150dfbbb2853001815f031bd34bf0bfc4d3a"
+    },
+    "1111_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1111_V.pt",
+      "sha256": "dddfe241ca88f4d93f4b17662f74a611a5726d6c2028b483567216d80a5b3fd0"
+    },
+    "1212_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1212_RH.pt",
+      "sha256": "96a70b5f646197b701614f01e5f8b19c9481be4e14a1a68cf568aba88cbafb9a"
+    },
+    "1212_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1212_T.pt",
+      "sha256": "ec3acb775af56f495af2b4e69d5c6058209bfaf20e5b2694f918744cc6ff7969"
+    },
+    "1212_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1212_U.pt",
+      "sha256": "334fdbc0e9afa75a10ade937ff31510ee603e5878e217d232c9661460225f6f5"
+    },
+    "1212_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1212_V.pt",
+      "sha256": "450a73ab7193ac015447d7dde54cae6612cb59533f5432d96a8e204dd7bece6c"
+    },
+    "1313_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1313_RH.pt",
+      "sha256": "785cb0d89cf78f350d9303a4cf07718c451896e6612b9ad6904a36260723f797"
+    },
+    "1313_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1313_T.pt",
+      "sha256": "f80113f8b5192d782a31b403223eb8f1c8188bdc2118847e3fb163467f883fc3"
+    },
+    "1313_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1313_U.pt",
+      "sha256": "37530e8e2c6c1ba1981d8e94d9c81b94efb21022ed2130b0e9ea4816ca8afa87"
+    },
+    "1313_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1313_V.pt",
+      "sha256": "110de0e1dc69f570c34b5e88e78d30b31c6f83f2850c8c319f56fa992a6df82d"
+    },
+    "1414_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1414_RH.pt",
+      "sha256": "d5413f26f5392b758d67bec565e29eed2118d68ae9f1c9ab901c542314b020d3"
+    },
+    "1414_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1414_T.pt",
+      "sha256": "8038af49489dd9c5aaebe0733d8c7051dd89dec4793e626d9fafc6b86d2eb63d"
+    },
+    "1414_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1414_U.pt",
+      "sha256": "68cad38a250070ecd1759aaf1899f84bc1542961d5dc735acbaaffeaab9cce5a"
+    },
+    "1414_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1414_V.pt",
+      "sha256": "c28e32bccf6accd5e6358777c92ed17ef59875e90347c9a5bcdf666c723f0bc6"
+    },
+    "1515_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1515_RH.pt",
+      "sha256": "f7f0a2dc2fc29066eb2d012324f5264660c6829cf8aa0b7c7eeb9616b78f1787"
+    },
+    "1515_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1515_T.pt",
+      "sha256": "d1403442514c3b1046be0e3af1817b1d56848cc9bf6c0c020eba68260be81ce7"
+    },
+    "1515_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1515_U.pt",
+      "sha256": "b183ffb4dc1b2f37377c25a2d48d4aea995fcd531d679b321be8f363408e0558"
+    },
+    "1515_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1515_V.pt",
+      "sha256": "e402f3277ce20b4f0bc4fb7afed4822f1180e987409c80429e3c58deda00540d"
+    },
+    "1616_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1616_RH.pt",
+      "sha256": "c4b4b9b39ccb5fe9452b8c5927a01d2c1c5458b6904d1403c1e2ed286aa76776"
+    },
+    "1616_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1616_T.pt",
+      "sha256": "dfd334c5bd88a993cea3ff6045f75ef979cbba03f74b10ec426315989ff24873"
+    },
+    "1616_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1616_U.pt",
+      "sha256": "c8ee992b2cd5e70b1a017ee174032636a1e39d69514fdd549f98ee3be7958f4e"
+    },
+    "1616_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1616_V.pt",
+      "sha256": "31220f6b70f08558c8580f1a328fac1055f4fb1a4f018ab41a0e3ee4ac6080e6"
+    },
+    "1717_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1717_RH.pt",
+      "sha256": "eb77fa950d11f27c2f3c4d51f5f202e10168a7004305ee0e6a47977bbc860e24"
+    },
+    "1717_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1717_T.pt",
+      "sha256": "64a524b880e7fb968027415919254329367534fe0c2e50f8bb03a2dde04dbbc9"
+    },
+    "1717_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1717_U.pt",
+      "sha256": "9e285551910a0481169d703a79daa208a46bb70b474a7f41f9adb2c706ab7e21"
+    },
+    "1717_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1717_V.pt",
+      "sha256": "8d9db0f6d05805341bc3da5bdaa05fba9c9520f910673fdbbfb73aef02d92fa9"
+    },
+    "1818_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1818_RH.pt",
+      "sha256": "1606f1127d062d15bddca4ef1f21debcc1a7d5287a07429cdb696927c29e6927"
+    },
+    "1818_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1818_T.pt",
+      "sha256": "17954a9a78a01153617928f47536682232fe98dbc56f293ad0c778742a724482"
+    },
+    "1818_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1818_U.pt",
+      "sha256": "644c52f9ee930afef0b7cb47b125ae7039b8dc7babcdd270ddcff16d16cca7cb"
+    },
+    "1818_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1818_V.pt",
+      "sha256": "a5815474404f4ab39a81aab6914f0c8589df900ce23a64bed3ff4ea0b24c63f4"
+    },
+    "1919_RH": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1919_RH.pt",
+      "sha256": "f20ca3737b9c5a348de2de7202fb1a2538c930c8bff963fd3fde739faef1108f"
+    },
+    "1919_T": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1919_T.pt",
+      "sha256": "1ebd871970d0549c172bf5b282e501f40366c7fdd00ee98107da1f8f06eb48e1"
+    },
+    "1919_U": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1919_U.pt",
+      "sha256": "68cc12d0dc3529750ae1b27fc0802beb2fafe23e6a728d5332e2dd7cda3276c3"
+    },
+    "1919_V": {
+      "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/checkpoints/seed_1919_V.pt",
+      "sha256": "7068b5e66dce8a717ef4f9ca1ff23430ac4481bfd1977a8143f560dcfd8d9217"
+    }
+  },
+  "npz_sha256": "fd4b38accd5c30d760b251ca0de18119e0598b000653f053e7ff0a9de101eeb8",
+  "csv_sha256": "dbe22254971b9a6591fe591d0c69429c5fce1cce9c7a4bf52c0beadaea3233e2",
+  "dispersion_mean": {
+    "RH": 2.2750604152679443,
+    "T": 0.23193560540676117,
+    "U": 0.3481462299823761,
+    "V": 0.3295409679412842
+  }
+}

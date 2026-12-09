@@ -1,0 +1,7 @@
+{
+  "reference_sha256": "e6264905c65c218b95efbf18021f73f933f3f98cc5d10c62c999f5a62147d899",
+  "rows": 646800,
+  "serialized_mismatches": 0,
+  "unrounded_vs_serialized_maxabs": 0.0005000000000023874,
+  "rounding_note": "Unrounded historical output unavailable; comparison to serial 3-decimal values."
+}

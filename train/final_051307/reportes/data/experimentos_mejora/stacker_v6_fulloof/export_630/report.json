@@ -1,0 +1,203 @@
+{
+  "inputs": {
+    "train": "f5120b7a7cf5661e8e4143a726f2d22d13905d11d878afb60c8ff5cd02444844",
+    "test": "97894492e5caae72e45b09f0d4d8bd87e03c12e5029f33d276b353870aa5c0bd",
+    "selection": "abb8221673fa9c29b8a0a294eb110b37f08f3d5d1324f8c8bb1d70bc7768ebe3",
+    "phase": "4e0c5a6213479addaba07f6593596f739e921e7c45784911586390df4eb40c5d",
+    "seq24": "f0513af88bfccb4e4917198887ab66463b0e5984c9326a057ce06ec9697318ce",
+    "top5": "8e5fcde5b071eb17c8ab1a26cf61c63420f41e480ba3220dd745b1e84c71d9f8",
+    "P": "1b2f923cf1b0f0b69058f01173b4869cdbf850a6ed5f21dbaa6dee3374cdd59d"
+  },
+  "fit_hours": {
+    "oof": 518,
+    "val3": 112
+  },
+  "models_630": {
+    "00_T_lgbm_41.txt": {
+      "sha256": "799e5000e0fe3f7ea4c126f6333cd409cf4166df89373bec71c9853068678f7a",
+      "iterations": 140,
+      "weight": 0.15,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "00_T_lgbm_73.txt": {
+      "sha256": "cd17149a2526dc6d568dafe4ac267182c71f8864852502cf4867f67e87567e22",
+      "iterations": 135,
+      "weight": 0.15,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "00_T_catboost_41.cbm": {
+      "sha256": "cfbd802f6eed37507b018c12bcc6756993efde2014d9246a682db4fc0be1863a",
+      "iterations": 196,
+      "weight": 0.35,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "00_T_catboost_73.cbm": {
+      "sha256": "cec72172a0353ddd7a8a08fb31547d2d287dbffe94ffcace6b21e0ad4935e56d",
+      "iterations": 222,
+      "weight": 0.35,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "00_U_lgbm_41.txt": {
+      "sha256": "9f47cb1e62e05a50098b686739bcf48b075d974850b1cc368397729fd04aabc9",
+      "iterations": 797,
+      "weight": 0.465,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_U_lgbm_73.txt": {
+      "sha256": "d2b4a4e784a8c8e6cd11ed1746f4a7631ca719684a39c3e77c8230ad7cbe9f2a",
+      "iterations": 800,
+      "weight": 0.465,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_U_catboost_41.cbm": {
+      "sha256": "6fe44133194b198f0edc07d420fe4d5654ff80e82a1028b3564110c21842d140",
+      "iterations": 800,
+      "weight": 0.035,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_U_catboost_73.cbm": {
+      "sha256": "29722dcaba8488abad470ed0f3b599303f78be7b702277e308bc40e71ac76628",
+      "iterations": 800,
+      "weight": 0.035,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_V_lgbm_41.txt": {
+      "sha256": "db69952e9b4ae26ee34939f5ef6d8f61afe665d33238c8eab6ec7b68472bc872",
+      "iterations": 368,
+      "weight": 0.135,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_V_lgbm_73.txt": {
+      "sha256": "7b517aceb4cfa06fd37b9f5e63bdcee328e2d1929fb3cd0eff6ebd1dd77da797",
+      "iterations": 438,
+      "weight": 0.135,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_V_catboost_41.cbm": {
+      "sha256": "e83dc0d42bd5fea16e1dd6f439c95fb03ddc09c3fee8c87910160b270cce5768",
+      "iterations": 397,
+      "weight": 0.365,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "00_V_catboost_73.cbm": {
+      "sha256": "a5da8069cba406627ed5f840ed33d7a690ee1aaa7017b4ca0e2d05588339c145",
+      "iterations": 277,
+      "weight": 0.365,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_T_lgbm_41.txt": {
+      "sha256": "400df6671ad3ef6a8175535e28fe303b38624fe285a55665e0fb31e9983d208b",
+      "iterations": 10,
+      "weight": 0.055,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "03-21_T_lgbm_73.txt": {
+      "sha256": "582ec320ce9f48a82328c7905c56b02c5a8f57b17d6e84449918f678a083f5c1",
+      "iterations": 10,
+      "weight": 0.055,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "03-21_T_xgboost_41.json": {
+      "sha256": "acd882f8469dfd3269d63375bb208dc6f5609703f0da5b06b3b96ea6a8bdaac2",
+      "iterations": 21,
+      "weight": 0.445,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "03-21_T_xgboost_73.json": {
+      "sha256": "25c381942da39167bf1bc5c8899ab738129ac4da59a24ed881e50dceacc109f3",
+      "iterations": 25,
+      "weight": 0.445,
+      "features": 107,
+      "fit_hours": 630
+    },
+    "03-21_U_lgbm_41.txt": {
+      "sha256": "904cd71157e35d9064e536b5267cb71cd664b1ecd47bfddeaf5bca6cafe0a5b0",
+      "iterations": 58,
+      "weight": 0.295,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_U_lgbm_73.txt": {
+      "sha256": "fe3b92cf51897df4238d0255098246ad768569509e2084514e58d3d3a2e243b1",
+      "iterations": 54,
+      "weight": 0.295,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_U_catboost_41.cbm": {
+      "sha256": "38f00dc965e390b821aa0f32207e1f10cc1c2af0d4992b399575d43c9d85ae9d",
+      "iterations": 33,
+      "weight": 0.12,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_U_catboost_73.cbm": {
+      "sha256": "325d9af3856b694153c8048564fc97c95ca162f095f3409fe66e2230d8bc46b8",
+      "iterations": 48,
+      "weight": 0.12,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_U_xgboost_41.json": {
+      "sha256": "404153014a58631b9ee500cd2ed94fb0cc9d303dfacbb7dc308e3295ff371533",
+      "iterations": 34,
+      "weight": 0.085,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_U_xgboost_73.json": {
+      "sha256": "30c342d8cf88dd733d46e3a666d025293aca892b99dd57fc512ccc22405bf10d",
+      "iterations": 28,
+      "weight": 0.085,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_V_catboost_41.cbm": {
+      "sha256": "b6eb96b3de9c55ab3d61f9f98822965c380b7528b4f879fab5f88f694f5b4320",
+      "iterations": 1,
+      "weight": 0.5,
+      "features": 92,
+      "fit_hours": 630
+    },
+    "03-21_V_catboost_73.cbm": {
+      "sha256": "2797ab862f4ca9c86512bf28bf80b7cc7bcd573a65ca4c1b33f2fcd467faeba2",
+      "iterations": 1,
+      "weight": 0.5,
+      "features": 92,
+      "fit_hours": 630
+    }
+  },
+  "outputs": {
+    "blend_051034_1c3_seq24_4_v6Tab_630.csv": {
+      "sha256": "f9677460dd0ec01bf2d106ef422eae39309d4832cf9845de7f0a5c2123e1b4eb",
+      "rows": 646800
+    },
+    "blend_051034_1c3_seq24top5_5_v6Tab_630.csv": {
+      "sha256": "dfd8358066e33e5e3fa967b13ad32da9ba77edea38b1d3ea40100246ecb61ce0",
+      "rows": 646800
+    }
+  },
+  "gate": {
+    "RH_text_mismatches": [
+      0,
+      0
+    ],
+    "masks": "passed"
+  },
+  "warning": "VAL3 labels used in refit; selection/VAL3 previously reused; no independent test or leaderboard score."
+}

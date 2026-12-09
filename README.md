@@ -1,139 +1,89 @@
-# Hackathon IA PUCP 2026 · Repositorio base
+# Shadonw · heladas a 3 km en la Cordillera Blanca
 
-**DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
+**Para quién:** agricultores y familias del Callejón de Huaylas, y las municipalidades que les avisan.
+**Qué decide:** si esta noche hay que proteger cultivos y animales, y antes de qué hora.
 
-Convierte el pronóstico global del clima (GFS, ~27 km) en mapas de alta resolución (3 km) de humedad, temperatura y viento para la Cordillera Blanca, y llévalo a un producto que le sirva a alguien real.
+Toma el GFS actual (27 km, Open-Meteo), lo lleva a 3 km con nuestro modelo de Kaggle y muestra:
 
-> **Lleva tu modelo más allá de la métrica.**
+- Semáforo de helada por lugar, con una frase de decisión (castellano y runasimi).
+- Mapa del modelo a 3 km frente al GFS a 27 km; al tocar se ve el nombre del sitio (OpenStreetMap) o sus coordenadas, y ambos valores.
+- Consulta A/B de dos lugares o dos noches.
+- Vista municipal con boletín en PNG, texto para WhatsApp, tabla CSV para informes y una versión ligera (HTML sin JavaScript) para celulares básicos.
+- Aviso redactado con IA (opcional), con cifras validadas; sin clave usa plantillas.
+- Modo demo con una noche fría pasada guardada en disco.
+- Compatible con lectores de pantalla (TalkBack, VoiceOver): encabezados, etiquetas y datos también en texto.
+- Botón "Usar mi ubicación" en Mi lugar: pronóstico de tu zona (pide permiso; necesita https o localhost).
 
-Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el starter del modelo y un ejemplo de producto que ya corre. Las reglas completas están en las **bases** y el detalle de cómo participar, en la **Guía del participante**. Si hay una contradicción, prevalecen las bases.
+**Video pitch:** _PENDIENTE_
+**Integrantes:** Carlos Miguel Bances Santamaria, Daniel Arturo Samanamud Patricio, Domingo Manuel Runciman Lavinto, Gracia Rebeca Contreras Trujillo
+**Kaggle:** envío final 0.51307 (público), ver `train/final_051307/`
 
-## 0. Crea el repositorio de tu equipo
+## Instalar y ejecutar
 
-1. Arriba a la derecha, haz clic en **Use this template → Create a new repository**.
-2. Créalo en la cuenta de un integrante, **público**, con el nombre que quieran.
-3. Agrega a los demás integrantes como colaboradores (*Settings → Collaborators*).
-4. Clónalo y trabaja ahí. La URL de ese repositorio es tu entregable B.
+Python 3.12 o superior (probado con 3.13 y 3.14). La primera carga tarda ~1 min (baja el GFS y carga el modelo).
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu   # torch sin CUDA: mucho más liviano
+pip install -r requirements.txt
+# copia static.npz (pestaña Data de la competencia en Kaggle) en data/  ← único archivo que no viene en el repo; ver data/README.md (sin él la app muestra un aviso y no predice)
+streamlit run app/streamlit_app.py
+```
+
+Abre http://localhost:8501.
+Municipalidades: `http://localhost:8501/?vista=municipio` abre directo su sección (todos ven la misma información). Desde un celular en la misma red usa la "Network URL" de la terminal.
+
+Opcional: define la variable de entorno `ANTHROPIC_API_KEY` para el aviso con IA (modelo configurable con `AVISO_MODELO`).
+
+## Modelo
+
+Hay dos modelos y conviene no confundirlos:
+
+| | App (este repo, en vivo) | Envío final de Kaggle |
+|---|---|---|
+| Qué es | Ensamble de 7 redes CNN dilatadas | Mezcla de 5 familias + 2 correcciones con árboles (más de 240 modelos) |
+| Score público | 0.49704 | **0.51307** |
+| Archivos | `models/model_final.pt` (44.6 MB, trae la normalización) | `train/final_051307/` (código) + dataset de Kaggle (pesos) |
+| Cómo se comprueba | `pytest tests` (66 pruebas) | `replay_blend20.py` → REPLAY_PASS, 646 800 filas sin diferencias |
+
+**En la app:** el modo demo muestra una noche del periodo de prueba con las predicciones exactas del 0.51307. Con el GFS de hoy la app usa el ensamble, porque corre en CPU en segundos con el GFS de Open-Meteo; el blend de Kaggle
+necesita predicciones previas y cientos de modelos. Detalle del envío final: [`train/final_051307/README.md`](train/final_051307/README.md).
+
+| Archivo | Qué es |
+|---|---|
+| `models/model_final.pt` | Pesos del ensamble de 7 redes que usa la app |
+| `models/modelo.json` | Adaptador que carga la app (`blend_kaggle`) |
+| `models/blend_051307.npz` | Predicciones del envío final 0.51307 (264 horas del periodo de prueba, 8 MB), sacadas del CSV enviado |
+| `app/prediccion/adaptadores/blend_kaggle.py` | En las horas del periodo de prueba de Kaggle devuelve **exactamente** el 0.51307; en fechas nuevas usa el ensamble |
+| `app/prediccion/adaptadores/ensamble_shadonw.py` | Conecta `model_final.pt` con la app (reutiliza `app/modelo.py`) |
+| `app/demo/noche_fria.npz` | Noche demo: 18 jul 2024 (periodo de prueba de Kaggle, GFS de Open-Meteo); sus horas 00, 03, …, 12 UTC salen del 0.51307 |
+| `train/submission_notebook.ipynb`, `train/entrenar.py` | Entrenamiento del ensamble |
+| `train/final_051307/` | Envío final 0.51307: código, manifiestos y replay |
+
+No hace falta preparar nada: los pesos y la noche demo ya están en el repo. Para regenerar la noche demo:
+`python app/preparar_demo.py`.
+
+**Cambiar de modelo.** Añade `app/prediccion/adaptadores/mi_modelo.py` con una clase `Predictor` y cambia
+`"adaptador"` en `models/modelo.json`. El frontend no se toca.
 
 ## Estructura
 
 ```text
-├── README.md               ← esta guía (reemplázala por la de tu producto al final)
-├── REPORTE_PRODUCTO.md     ← reporte que completa tu equipo
-├── requirements.txt
-├── data/                   ← aquí bajas la data de Kaggle (no se sube a GitHub)
-├── train/
-│   └── starter_notebook.ipynb   ← de la data oficial al submission.csv (score ≈ 0.40)
-├── models/                 ← pesos de tu modelo final
-└── app/                    ← tu producto
-    ├── gfs_forecast.py     ← descarga el pronóstico GFS en el formato de tu modelo
-    └── ejemplo_producto.py ← ejemplo de punta a punta: GFS → modelo → alerta de heladas
+app/streamlit_app.py   interfaz
+app/nucleo/            datos GFS, semáforo, textos, mapa, boletín, aviso
+app/prediccion/        todo lo que toca el modelo
+app/gfs_forecast.py    el de la plantilla oficial, sin cambios
+app/main.py, servicio.py, avisos.py, ...   interfaz anterior (legado; la usan algunos tests)
+train/final_051307/    envío final de Kaggle (0.51307): código y verificación
 ```
 
-## 1. Baja la data (desde Kaggle)
+## Datos y límites
 
-La data **no está en este repositorio** (pesa más de lo que GitHub acepta). Bájala desde la pestaña *Data* de la competencia o con la API de Kaggle, desde la raíz del repositorio:
+- Entrada del modelo `(N, 3, 17, 13, 4)`, salida `(N, 70, 35, 4)` = RH (%), T (K), U, V (m/s).
+- El GFS se guarda en caché y se refresca cada 3 h; si Open-Meteo falla se usa la última descarga.
+- Semáforo con temperatura a 2 m: rojo ≤ 0 °C, ámbar ≤ 4 °C. Solo se muestran noches completas.
+- Cada lugar usa la celda de 3 km más cercana; su altitud puede diferir de la del pueblo.
+- Las coordenadas de los lugares son aproximadas. El quechua de Áncash está por validar (ver QUECHUA.md).
+- `gfs_forecast.py` solo se usa en el producto, nunca para entrenar.
 
-```bash
-pip install kaggle
-kaggle competitions download -c hackathon-ia-pucp-2026
-unzip hackathon-ia-pucp-2026.zip -d data/
-```
-
-| Archivo | Contenido |
-|---|---|
-| `train.npz` | `X` (2935, 17, 13, 4) GFS · `Y` (2935, 70, 35, 4) WRF · `times` — 18 feb a 30 jun 2024 |
-| `test.npz` | `X` (792, 17, 13, 4) · `times` — 2 jul a 4 ago 2024 (sin `Y`: eso es lo que predices) |
-| `static.npz` | `dem` (70, 35) en metros y las coordenadas de ambas grillas |
-| `sample_submission.csv` | Formato de envío, lleno con la climatología (score 0) |
-
-**Convenciones**
-
-- Variables, en este orden: `RH` (%), `T` (K), `U` (m/s), `V` (m/s).
-- GFS 17×13: **fila 0 = norte**. WRF y DEM 70×35: **fila 0 = sur**. Columna 0 = oeste en ambas.
-- `times` en formato `YYYYMMDDHH` y en **UTC** (hora de Perú = UTC − 5).
-- Valida con un corte temporal (por ejemplo, las últimas 2 semanas de junio). **Nunca** con un split aleatorio.
-
-## 2. Entrena tu modelo (`train/`)
-
-```bash
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-jupyter notebook train/starter_notebook.ipynb
-```
-
-El starter carga la data de `data/`, valida con la métrica oficial, entrena una CNN chica con el relieve, genera `submission.csv` y guarda los pesos en `models/modelo.pt`. También corre en Kaggle (pestaña *Code* de la competencia, con *GPU T4*) o en Google Colab.
-
-Úsalo como punto de partida: tu versión final debe quedar en `train/` como un **notebook reproducible** que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final.
-
-## 3. Construye tu producto (`app/`)
-
-Tu producto usa **el mismo modelo** con el que compites en Kaggle, alimentado con el pronóstico GFS de Open-Meteo. Alrededor puedes agregar lo que quieras: LLMs, traducción, alertas, otras fuentes de datos.
-
-```python
-from gfs_forecast import get_gfs_forecast, make_windows
-
-X, times = get_gfs_forecast(forecast_hours=48, cache_path="gfs_cache.npz")
-# X: (horas, 17, 13, 4) = RH (%), T (K), U, V (m/s) · times en UTC
-Xw, tw = make_windows(X, times)   # (horas, 3, 17, 13, 4) = [t-2, t-1, t]
-# normaliza igual que en tu entrenamiento y pásalo a tu modelo
-
-# Fechas pasadas (opcional, solo para el producto):
-Xp, tp = get_gfs_forecast(start_date="2026-07-01", end_date="2026-07-07")
-```
-
-Prueba el ejemplo de punta a punta (necesita `data/static.npz`):
-
-```bash
-python app/ejemplo_producto.py
-```
-
-Genera `app/salidas/alerta_heladas.png`. Luego reemplaza la función `predecir()` por tu modelo, cargando los pesos de `models/`, y construye tu producto sobre esa base (o reemplázalo por completo).
-
-**Usa caché.** Cada descarga de la grilla completa cuenta como ~221 llamadas al plan gratis de Open-Meteo (5,000 por hora). Guarda el resultado y refréscalo cada 1 a 6 horas; no descargues en cada consulta del usuario.
-
-**Regla de datos:** `gfs_forecast.py` es solo para el producto. Para entrenar y para la submission de Kaggle solo se puede usar la data oficial de la competencia.
-
-## 4. Lo que debe tener tu repositorio al entregar
-
-- [ ] `README.md` reescrito para tu producto: qué hace y para quién, cómo instalarlo y ejecutarlo en pocos pasos, el link al video pitch y los integrantes del equipo.
-- [ ] **Un notebook reproducible de entrenamiento** en `train/` que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final. Fija las semillas, usa rutas relativas y déjalo con las salidas guardadas. Debe poder correr en Kaggle o Colab. Con nombre `submission_notebook.ipynb`
-- [ ] **Los pesos del modelo** en `models/`. Guarda solo los pesos, no el estado del optimizador. Si aun así pasan de 100 MB (el límite de GitHub), súbelos a Google Drive o Hugging Face, con acceso para cualquiera con el link, y pon el link en el README.
-- [ ] El código del producto en `app/`, que carga **esos mismos pesos**.
-- [ ] `requirements.txt` con las versiones de las librerías que usaste.
-- [ ] Ninguna clave de API en el código: usa variables de entorno.
-- [ ] `REPORTE_PRODUCTO.md` completo (ver abajo).
-
-### El reporte del producto
-
-Completa `REPORTE_PRODUCTO.md` respondiendo sus 6 preguntas, de forma breve:
-
-1. ¿Qué modelo o arquitectura usaron?
-2. ¿Para quién es y qué problema le resuelve?
-3. ¿Cuál es la propuesta de valor del producto?
-4. ¿Por qué tu producto es diferente a algo usual?
-5. ¿Cómo usa el producto la salida de tu modelo?
-6. Limitaciones y próximos pasos.
-
-El jurado lo lee durante la preselección: es la forma más rápida de que entienda tu solución antes de ver el video.
-
-## Fechas clave (hora de Lima)
-
-| Hito | Fecha |
-|---|---|
-| Cierre de inscripciones | lun 7 dic, 23:59 |
-| **Cierre de Kaggle y entregables** | **mar 8 dic, 23:59** |
-| Anuncio de finalistas | jue 10 dic |
-| Final presencial | sáb 12 dic, 2:00–5:00 p. m., auditorio de FACI (PUCP) |
-
-## Referencia
-
-Carhuancho, C., Villanueva, E., Yarlequé, C., Principe, R. E., & Castromonte, M. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model.* Artificial Intelligence in Geosciences, 6, 100143. https://doi.org/10.1016/j.aiig.2025.100143
-
-La data de esta competencia fue reprocesada para el reto: no compares tus resultados con las métricas del paper.
-
-## Contacto
-
-DSC PUCP · dsc.pucp@gmail.com · Daniel Malca, organizador · daniel.malca@pucp.edu.pe
-
-Dudas sobre la data o las reglas: en el grupo de participantes.
+Pruebas: `python -m pytest tests` (66 pruebas)
