@@ -14,7 +14,7 @@ Sin ese núcleo, el equipo queda descalificado.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest                        # 25 pruebas, sin internet
-streamlit run app/main.py
+streamlit run app/streamlit_app.py
 ```
 - `data/static.npz` (relieve y grilla) se baja de Kaggle (ver `data/README.md`). No se sube a GitHub.
 - Pesos: `models/model_final.pt`, o la variable `SHADONW_PESOS=/ruta/al/modelo.pt`. Si faltan, la app entra en **modo de ejemplo** (`app/ejemplo.json`).

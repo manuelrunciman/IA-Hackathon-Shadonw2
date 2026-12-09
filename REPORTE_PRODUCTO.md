@@ -1,9 +1,7 @@
 # Reporte del producto · Equipo shadonw
 
 **Integrantes:** Carlos Miguel Bances Santamaria, Daniel Arturo Samanamud Patricio, Domingo Manuel Runciman Lavinto, Gracia Rebeca Contreras Trujillo
-**Producto:** Aplicación web para celular. La publicación con enlace
-público está pendiente; para ejecutarla en local, consultar las
-instrucciones del repositorio.
+**Producto:** aplicación web para celular (Streamlit). Se ejecuta en local en 4 pasos: ver «Instalar y ejecutar» en el README.
 **Video pitch:** [Link Pendiente]
 
 ---

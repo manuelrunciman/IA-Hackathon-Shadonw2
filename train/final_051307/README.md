@@ -1,6 +1,6 @@
 # Envío final de Kaggle · 0.51307 (público)
 
-Archivo enviado: `blend_v11_5_v12_20s_14_v6Tab65_v5A35.csv` · SHA-256 `ac7f5f79ff400c38…` (coincide con la descripción del envío en Kaggle).
+Archivo enviado: `blend_v11_5_v12_20s_14_v6Tab65_v5A35.csv` (29 MB; está en el dataset de Kaggle, no en GitHub) · SHA-256 `ac7f5f79ff400c38…` (coincide con la descripción del envío en Kaggle).
 Autor del blend: Daniel Samanamud. Integrado al repo el 8 dic 2026.
 
 ## Qué es
@@ -20,7 +20,7 @@ alpha 00 UTC = (0.5625, 0.75, 0.75) · alpha 03–21 UTC = (0.45, 0.60, 0.45)
 | 1C capacity, 3 semillas | 3 % | `codigo/train/mejora_v7/` |
 | seq24 v9, 3 semillas | 4 % | `codigo/data/experimentos_mejora/seq24_v9*/` |
 | v11 diurnal ConvNeXt, 5 semillas | 5 % | `codigo/data/experimentos_mejora/v11_diurnal_convnext/` |
-| v12 diurnal, 20 semillas | 14 % | `codigo/data/experimentos_mejora/v12_diurnal_uno/` (`faseb_20seeds/blend20.py`) |
+| v12 diurnal, 20 semillas | 14 % | `codigo/data/experimentos_mejora/v12_diurnal_uno/` (mezcla: `codigo/data/experimentos_mejora/v12_diurnal_uno/faseb_20seeds/blend20.py`) |
 | Corrección V6-Tab 630 | 65 % de la corrección | `codigo/data/experimentos_mejora/stacker_v6_fulloof/` |
 | Corrección V5-A 422 | 35 % de la corrección | `codigo/data/experimentos_mejora/stacker_v5_viento_3reg/` |
 

@@ -20,19 +20,20 @@ Toma el GFS actual (27 km, Open-Meteo), lo lleva a 3 km con nuestro modelo de Ka
 
 ## Instalar y ejecutar
 
-Python 3.12 o superior.
+Python 3.12 o superior (probado con 3.13 y 3.14). La primera carga tarda ~1 min (baja el GFS y carga el modelo).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu   # torch sin CUDA: mucho más liviano
 pip install -r requirements.txt
-# copia static.npz (pestaña Data de la competencia en Kaggle) en data/  ← único archivo que no viene en el repo
+# copia static.npz (pestaña Data de la competencia en Kaggle) en data/  ← único archivo que no viene en el repo; ver data/README.md (sin él la app muestra un aviso y no predice)
 streamlit run app/streamlit_app.py
 ```
 
 Abre http://localhost:8501.
 Municipalidades: `http://localhost:8501/?vista=municipio` abre directo su sección (todos ven la misma información). Desde un celular en la misma red usa la "Network URL" de la terminal.
 
-Opcional: define `ANTHROPIC_API_KEY` para el aviso con IA (modelo configurable con `AVISO_MODELO`).
+Opcional: define la variable de entorno `ANTHROPIC_API_KEY` para el aviso con IA (modelo configurable con `AVISO_MODELO`).
 
 ## Modelo
 
@@ -70,6 +71,8 @@ app/streamlit_app.py   interfaz
 app/nucleo/            datos GFS, semáforo, textos, mapa, boletín, aviso
 app/prediccion/        todo lo que toca el modelo
 app/gfs_forecast.py    el de la plantilla oficial, sin cambios
+app/main.py, servicio.py, avisos.py, ...   interfaz anterior (legado; la usan algunos tests)
+train/final_051307/    envío final de Kaggle (0.51307): código y verificación
 ```
 
 ## Datos y límites
@@ -81,4 +84,4 @@ app/gfs_forecast.py    el de la plantilla oficial, sin cambios
 - Las coordenadas de los lugares son aproximadas. El quechua de Áncash está por validar (ver QUECHUA.md).
 - `gfs_forecast.py` solo se usa en el producto, nunca para entrenar.
 
-Pruebas: `python -m pytest tests` (66 pruebas; probado con Python 3.14 el 8 dic 2026)
+Pruebas: `python -m pytest tests` (66 pruebas)

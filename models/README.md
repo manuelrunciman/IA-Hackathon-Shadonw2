@@ -1,11 +1,8 @@
 # models/
 
-Aquí van los **pesos de tu modelo final**: los mismos que generaron tu submission de Kaggle y que carga tu producto.
+`model_final.pt` es el modelo que carga la app. Los pesos del envío final de Kaggle (0.51307, 1.3 GB) no caben aquí: ver `train/final_051307/README.md`.
 
-- Guarda solo los pesos, sin el estado del optimizador. Por ejemplo, en PyTorch: `torch.save(model.state_dict(), "models/modelo.pt")`.
-- Si aun así pasan de **100 MB** (el límite de GitHub), súbelos a Google Drive o Hugging Face, con acceso para cualquiera con el link, y pon el link en el README principal y aquí.
-
-Link a los pesos (solo si no están en esta carpeta): [pegar link]
+`model_final_v2_045278.pt`: checkpoint anterior de Daniel (0.45278), solo de referencia; lo usa `train/promover_checkpoint.py`.
 
 ## Modelo actual
 
