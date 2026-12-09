@@ -46,15 +46,17 @@ Hay dos modelos y conviene no confundirlos:
 | Archivos | `models/model_final.pt` (44.6 MB, trae la normalización) | `train/final_051307/` (código) + dataset de Kaggle (pesos) |
 | Cómo se comprueba | `pytest tests` (66 pruebas) | `replay_blend20.py` → REPLAY_PASS, 646 800 filas sin diferencias |
 
-La app usa el ensamble porque corre en CPU en segundos con el GFS de Open-Meteo; el blend de Kaggle
+**En la app:** el modo demo muestra una noche del periodo de prueba con las predicciones exactas del 0.51307. Con el GFS de hoy la app usa el ensamble, porque corre en CPU en segundos con el GFS de Open-Meteo; el blend de Kaggle
 necesita predicciones previas y cientos de modelos. Detalle del envío final: [`train/final_051307/README.md`](train/final_051307/README.md).
 
 | Archivo | Qué es |
 |---|---|
 | `models/model_final.pt` | Pesos del ensamble de 7 redes que usa la app |
-| `models/modelo.json` | Adaptador que carga la app (`ensamble_shadonw`) |
+| `models/modelo.json` | Adaptador que carga la app (`blend_kaggle`) |
+| `models/blend_051307.npz` | Predicciones del envío final 0.51307 (264 horas del periodo de prueba, 8 MB), sacadas del CSV enviado |
+| `app/prediccion/adaptadores/blend_kaggle.py` | En las horas del periodo de prueba de Kaggle devuelve **exactamente** el 0.51307; en fechas nuevas usa el ensamble |
 | `app/prediccion/adaptadores/ensamble_shadonw.py` | Conecta `model_final.pt` con la app (reutiliza `app/modelo.py`) |
-| `app/demo/noche_fria.npz` | Noche fría guardada para el modo demo |
+| `app/demo/noche_fria.npz` | Noche demo: 18 jul 2024 (periodo de prueba de Kaggle, GFS de Open-Meteo); sus horas 00, 03, …, 12 UTC salen del 0.51307 |
 | `train/submission_notebook.ipynb`, `train/entrenar.py` | Entrenamiento del ensamble |
 | `train/final_051307/` | Envío final 0.51307: código, manifiestos y replay |
 

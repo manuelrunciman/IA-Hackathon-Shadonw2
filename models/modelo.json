@@ -1,5 +1,5 @@
 {
-  "adaptador": "ensamble_shadonw",
+  "adaptador": "blend_kaggle",
   "pesos": "model_final.pt",
-  "normalizacion": "model_final.pt"
+  "normalizacion": "blend_051307.npz"
 }

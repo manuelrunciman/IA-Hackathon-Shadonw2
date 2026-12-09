@@ -54,8 +54,10 @@ Además, la aplicación reúne la comparación de dos lugares, un semáforo de h
 
 La aplicación descrita en la documentación obtiene el pronóstico GFS actual desde Open-Meteo y lo organiza para procesarlo con el modelo. La salida se utiliza para generar mapas de humedad, temperatura y viento en una grilla de aproximadamente 3 km. Después, la aplicación consulta los valores por ubicación, convierte la temperatura de kelvin a grados Celsius, muestra la hora en horario de Lima y presenta el nivel del semáforo. También permite comparar mapas GFS y de mayor resolución, y generar rankings y boletines para las municipalidades.
 
-La app carga `models/model_final.pt` mediante el adaptador `app/prediccion/adaptadores/ensamble_shadonw.py`; la salida es
-idéntica a la de `app/modelo.py`, el mismo código que generó la submission de 0.49704. El aviso opcional redactado por un
+La app carga el adaptador `app/prediccion/adaptadores/blend_kaggle.py`. En las horas del periodo de prueba de Kaggle devuelve
+exactamente la predicción del envío final **0.51307** (diferencia 0.0 contra el CSV enviado): el modo demo muestra la noche del
+18 de julio de 2024 con ese modelo. Para el GFS de hoy usa el ensamble de 7 redes (0.49704, `models/model_final.pt`), cuya salida
+es idéntica a la de `app/modelo.py`, el código que generó esa submission. El aviso opcional redactado por un
 modelo de lenguaje no puede introducir cifras: sus valores se validan y, si no coinciden, no hay clave o tarda más de ocho
 segundos, se usa una plantilla fija.
 
@@ -63,7 +65,7 @@ segundos, se usa una plantilla fija.
 
 - El modelo emula al WRF; todavía no se ha validado contra estaciones meteorológicas en campo.
 - La temperatura a 2 m no es la del suelo: los umbrales del semáforo (0 °C y 4 °C) deben ajustarse con agricultores y por cultivo.
-- La app usa el ensamble de 0.49704, no el blend de 0.51307: el blend necesita cientos de modelos y predicciones previas.
+- Con el GFS de hoy la app usa el ensamble de 0.49704: el blend de 0.51307 solo existe para el periodo de prueba (lo muestra el modo demo), porque necesita cientos de modelos y predicciones previas.
 - El 74 % del blend final (P) es una predicción guardada; sus pesos originales no están en el paquete, así que el CSV se verifica exacto pero no se reentrena completo de cero.
 - El quechua de Áncash está pendiente de revisión por hablantes.
 - Próximos pasos: validar con estaciones, destilar el blend en una sola red para la app y enviar avisos programados a las municipalidades.
