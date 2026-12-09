@@ -28,11 +28,11 @@ alpha 00 UTC = (0.5625, 0.75, 0.75) · alpha 03–21 UTC = (0.45, 0.60, 0.45)
 
 ## Dónde están los pesos y predicciones (1.3 GB)
 
-No caben en GitHub. Están en el dataset **público** de Kaggle [danielsamanamud/shadonw-blend-adaptador](https://www.kaggle.com/datasets/danielsamanamud/shadonw-blend-adaptador) (versión 5, licencia CC0):
+No caben en GitHub. Están en el dataset de Kaggle (privado hasta el cierre del concurso, luego público) [danielsamanamud/shadonw-blend-adaptador-completo](https://www.kaggle.com/datasets/danielsamanamud/shadonw-blend-adaptador-completo) (licencia CC0):
 `pesos/` (1.1 GB), `predicciones/` y `replay/` (npz/npy congelados).
 
 ```bash
-kaggle datasets download danielsamanamud/shadonw-blend-adaptador -p paquete --unzip
+kaggle datasets download danielsamanamud/shadonw-blend-adaptador-completo -p paquete --unzip
 ```
 
 ## Verificar el CSV final (2 minutos, CPU)

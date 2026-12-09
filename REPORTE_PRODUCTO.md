@@ -27,7 +27,7 @@ solo en las horas que califica Kaggle (00, 03, …, 21 UTC). Historial completo 
 | Característica | Envío de Kaggle | App |
 | :--- | :--- | :--- |
 | **Arquitectura** | Blend de 5 familias de redes + 2 stackers de árboles | Ensamble de 7 CNN residuales dilatadas |
-| **Parámetros / tamaño de los pesos** | 247 archivos, 1.1 GB (dataset de Kaggle `danielsamanamud/shadonw-blend-adaptador`) | 1 552 436 parámetros por red × 7; 44.6 MB (`models/model_final.pt`) |
+| **Parámetros / tamaño de los pesos** | 247 archivos, 1.1 GB (dataset de Kaggle `danielsamanamud/shadonw-blend-adaptador-completo`) | 1 552 436 parámetros por red × 7; 44.6 MB (`models/model_final.pt`) |
 | **Score en el leaderboard público** | **0.51307** | 0.49704 |
 | **Score en validación local** | Sin VAL3 independiente para la mezcla final; los componentes se eligieron con validación fuera de muestra (`reportes/`) | VAL3 ≈ 0.37–0.38 para sus redes (registro, exp. #11) |
 | **Tiempo de inferencia (24 h) y hardware** | No es para tiempo real; el replay tarda unos 2 min en CPU | **7.8 s** para 24 horas en CPU (AMD Ryzen 5 7520U, sin GPU) |
