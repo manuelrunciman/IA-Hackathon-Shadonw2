@@ -9,6 +9,8 @@ HITOS = [
     ("Nevado Huandoy", "nevado", -9.02861, -77.66556),
     ("Nevado Alpamayo", "nevado", -8.88, -77.65),
     ("Lagunas de Llanganuco", "laguna", -9.06750, -77.63806),
+    ("Punta Olímpica", "paso", -9.13, -77.57),
+    ("Glaciar Pastoruri", "nevado", -9.92, -77.19),
 ]
 CERCA_KM = 2.0
 CLAVES_OSM = ("peak", "glacier", "water", "natural", "tourism", "historic", "isolated_dwelling",

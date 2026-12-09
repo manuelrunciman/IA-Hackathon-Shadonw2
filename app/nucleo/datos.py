@@ -15,7 +15,7 @@ DEMO = APP / "demo" / "noche_fria.npz"          # GFS pasado de Open-Meteo (se p
 DEMO_LOCAL = APP / "demo" / "local_test.npz"    # recorte de test.npz (NO subir)
 TTL_HORAS = 3
 HORAS_PRONOSTICO = 72
-HORAS_PASADAS = 14       # cubre entera la noche en curso
+HORAS_PASADAS = 27       # cubre entero el día en curso (desde las 08:00) más la ventana t-2
 UTC_A_PERU = timedelta(hours=-5)
 
 
@@ -78,6 +78,33 @@ def gfs_actual():
             respaldo = True
     X, times, fuente = _leer(CACHE)
     return X, times, _info(fuente, edad, respaldo)
+
+
+def prediccion_en_disco(Xw, tw, firma, calcular, avance=None, trozo=6):
+    """Calcula el modelo por trozos y guarda cada uno: si el GFS y los pesos no cambiaron, no se repite,
+    y si la persona recarga a medias, el cálculo sigue donde quedó."""
+    import hashlib
+    carpeta = APP / "cache" / "pred"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for viejo in carpeta.glob("*.npy"):      # se limpian los de más de 2 días
+        if time.time() - viejo.stat().st_mtime > 48 * 3600:
+            viejo.unlink(missing_ok=True)
+    out = []
+    for n, a in enumerate(range(0, len(Xw), trozo)):
+        x, tt = np.ascontiguousarray(Xw[a:a + trozo]), tw[a:a + trozo]
+        clave = hashlib.sha256(x.tobytes() + "|".join(map(str, tt)).encode() + repr(firma).encode()).hexdigest()[:32]
+        ruta = carpeta / f"{clave}.npy"
+        try:
+            y = np.load(ruta)
+        except Exception:
+            y = np.asarray(calcular(x, tt), dtype=np.float32)
+            tmp = carpeta / f"{clave}.tmp.npy"
+            np.save(tmp, y)
+            os.replace(tmp, ruta)
+        out.append(y)
+        if avance:
+            avance(min(a + trozo, len(Xw)), len(Xw))
+    return np.concatenate(out)
 
 
 def gfs_demo():

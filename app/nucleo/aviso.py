@@ -30,7 +30,7 @@ def validar(texto, r):
         if h.zfill(5) not in horas_ok:
             return False, f"hora no respaldada: {h}"
     resto = HORA.sub(" ", texto_n)
-    permitidos = [float(r[k]) for k in ("tmin_c", "dia", "altitud_m", "humedad_pct", "viento_max_kmh")]
+    permitidos = [float(r[k]) for k in ("tmin_c", "dia", "mes", "altitud_m", "humedad_pct", "viento_max_kmh")]
     for n in NUM.findall(resto):
         if not any(abs(float(n.replace(",", ".")) - p) < 1e-9 for p in permitidos):
             return False, f"número no respaldado: {n}"

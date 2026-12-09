@@ -87,3 +87,26 @@ train/final_051307/    envío final de Kaggle (0.51307): código y verificación
 - `gfs_forecast.py` solo se usa en el producto, nunca para entrenar.
 
 Pruebas: `python -m pytest tests` (66 pruebas)
+
+## Cómo se calcula el pronóstico (para no gastar batería en el celular)
+
+La página **no corre el modelo**: solo lee un archivo ya calculado. El cálculo lo hace aparte:
+
+```
+python app/actualizar_pronostico.py            # una vez
+python app/actualizar_pronostico.py --cada 3   # repite cada 3 horas, déjalo abierto en otra terminal
+```
+
+Si cambias los pesos, vuelve a ejecutarlo (o activa el modo demo para la noche fría guardada). La página avisa si no hay pronóstico o si tiene más de 6 horas.
+
+## Ficha del modelo (pestaña Mallas espaciales)
+Las cifras que se muestran (redes, parámetros, bloques, horas de entrada) están en `models/ficha_modelo.json`.
+Al cambiar los pesos, edita ese archivo; si quieres mostrar el puntaje de validación, llena `"metrica"`. El frontend no se toca.
+
+## Gráficas de Municipio
+`app/nucleo/graficas.py` dibuja en SVG propio (sin librerías): ranking de pueblos, frío según la altura, hora por hora,
+próximas noches. Solo reciben datos ya calculados; no tocan el modelo.
+
+## Tocar el mapa para elegir un pueblo
+El mapa (recuadro de Leaflet) escribe el pueblo tocado en una caja de texto oculta de Streamlit (`clic-mapa`, `clic-detalle`) y la página se actualiza.
+Solo funciona en local, con el recuadro en el mismo origen que la página (ya configurado).

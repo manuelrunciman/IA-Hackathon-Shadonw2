@@ -16,6 +16,8 @@ LUGARES = [
     ("Ticapampa", "Recuay", -9.760, -77.443),
     ("Catac", "Recuay", -9.808, -77.431),
     ("Conococha", "Recuay", -10.125, -77.297),
+    ("Chiquián", "Bolognesi", -10.151, -77.157),
+    ("Chavín de Huántar", "Huari", -9.586, -77.177),
 ]
 
 

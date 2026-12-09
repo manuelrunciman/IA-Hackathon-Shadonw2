@@ -1,0 +1,23 @@
+{
+  "redes": 7,
+  "parametros_por_red": 1552436,
+  "ancho": 96,
+  "bloques": 8,
+  "dilataciones": [
+    1,
+    2,
+    4,
+    8,
+    1,
+    2,
+    4,
+    8
+  ],
+  "horas_entrada": [
+    -2,
+    -1,
+    0
+  ],
+  "epocas": 16,
+  "metrica": ""
+}

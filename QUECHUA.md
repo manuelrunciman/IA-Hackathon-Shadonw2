@@ -39,6 +39,25 @@ revise una persona quechuahablante de la zona.** Las palabras base salen de las 
 | Tu ubicación | Maychaw kanqayki |
 | El mapa es visual; usa Municipio. | Mapaqa rikaylapaqmi. Datokunata liyipaq Municipio nishqanman yaykuy. |
 
+Falta traducir la nota que explica el pronóstico general: «El pronóstico general promedia un área grande,
+de unos 27 km, y puede no reflejar lo que pasa en tu chacra.» En runasimi no se muestra hasta tenerla.
+
+También están en castellano, a la espera de traducción, los títulos y frases nuevas de «Mi lugar» y «Municipio»
+(Qué hacer, Resumen para avisar, A quién avisar primero, Mensaje para los ciudadanos, Próximas noches y similares).
+
 `Musyay` y las correcciones de "cerca de" y "A y B" vienen de la revisión del equipo.
 
 El resto de textos de botones está en `app/nucleo/textos.py`.
+
+## Páginas nuevas (diciembre): borrador sin revisar
+
+Todo lo agregado al rediseñar (pestañas Laboratorio, Resumen, Avisar, Mallas espaciales; tabla; consejos del agricultor; mapa vivo; encabezados de Excel) está traducido como **borrador mío**. No es una traducción certificada: debe revisarla una persona quechuahablante de Áncash antes de la presentación. Los nombres de los días usan préstamos del castellano (Lunis, Martis…) y "Munisipyu" es provisional.
+
+Para el revisor: "Mapa" quedó igual que en castellano porque es un préstamo de uso común en quechua; si existe una palabra mejor en Áncash, cambiarla en `pestanas_c` y `pestanas` (qu).
+
+## Borradores nuevos (sin revisar por hablante nativo)
+`comparar_titulo`, `mod_*` (ficha del modelo en Mallas espaciales): textos técnicos en borrador; necesitan revisión.
+
+## Vistas rediseñadas (Ciudadano y Municipio)
+Los textos nuevos están en `app/nucleo/textos2.py`. Los de Ciudadano (Mi lugar, Mapa, Comparar) y el mapa son borradores en quechua ancashino.
+Los de Municipio (claves `mu_*`) están en su mayoría en castellano dentro de la versión quechua: faltan traducir y revisar con un hablante nativo.
