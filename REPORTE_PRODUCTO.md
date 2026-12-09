@@ -2,7 +2,7 @@
 
 **Integrantes:** Carlos Miguel Bances Santamaria, Daniel Arturo Samanamud Patricio, Domingo Manuel Runciman Lavinto, Gracia Rebeca Contreras Trujillo
 **Producto:** aplicación web para celular (Streamlit). Se ejecuta en local en 4 pasos: ver «Instalar y ejecutar» en el README.
-**Video pitch:** [Link Pendiente]
+**Video pitch:** https://youtu.be/0jJf4i7NZRI
 
 ---
 

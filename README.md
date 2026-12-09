@@ -14,7 +14,7 @@ Toma el GFS actual (27 km, Open-Meteo), lo lleva a 3 km con nuestro modelo de Ka
 - Compatible con lectores de pantalla (TalkBack, VoiceOver): encabezados, etiquetas y datos también en texto.
 - Botón "Usar mi ubicación" en Mi lugar: pronóstico de tu zona (pide permiso; necesita https o localhost).
 
-**Video pitch:** _PENDIENTE_
+**Video pitch:** https://youtu.be/0jJf4i7NZRI
 **Integrantes:** Carlos Miguel Bances Santamaria, Daniel Arturo Samanamud Patricio, Domingo Manuel Runciman Lavinto, Gracia Rebeca Contreras Trujillo
 **Kaggle:** envío final 0.51307 (público), ver `train/final_051307/`
 
