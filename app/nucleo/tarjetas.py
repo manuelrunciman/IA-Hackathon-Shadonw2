@@ -2,6 +2,7 @@
 
 Solo dibujan lo que reciben. Los colores son los del semáforo de toda la página.
 """
+import math
 from html import escape
 
 COL = {"rojo": "#D9546E", "ambar": "#E7A92F", "verde": "#3FAE7A"}
@@ -253,3 +254,14 @@ def acciones_cmp(a, b, t):
         return f'<div class="acc {c}"><span class="acc-ico">{ico(i, 32)}</span><div><b>{t["en_lugar"].format(lugar=escape(r["lugar"]))}</b><p>{tx}</p></div></div>'
     return (f'<div class="c-card"><h3>{t["que_puedes"]}</h3><div class="c-acciones dos">{cuadro(a)}{cuadro(b)}</div>'
             f'<p class="c-aviso">{ico("info", 20)}<span>{t["cmp_nota"]}</span></p></div>')
+
+
+def serie_hora(variable, c, temps, t):
+    if variable == "tmin":
+        return temps, "°C", t["temp_tab"], t["temp_durante"], True
+    if variable == "hum":
+        return [float(x) for x in c[:, 0]], "%", t["hum_rel"], t["hum_durante"], False
+    if variable == "viento":
+        valores = [math.hypot(float(u), float(v)) * 3.6 for u, v in zip(c[:, 2], c[:, 3])]
+        return valores, "km/h", t["viento"], t["viento_durante"], False
+    raise ValueError(f"Variable de gráfica no reconocida: {variable}")

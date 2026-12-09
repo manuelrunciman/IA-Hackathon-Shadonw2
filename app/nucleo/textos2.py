@@ -334,7 +334,7 @@ _MU2 = {
     "mx_prep_t": "Preparar aviso · {lugar}", "mx_borrador": "Borrador · Revisión pendiente", "mx_helada_prev": "Helada prevista", "mx_precaucion": "Precaución", "mx_sin_helada": "Sin helada prevista",
     "mx_min_est": "Mínima estimada", "mx_periodo_h": "Periodo", "mx_dest": "Destinatarios", "mx_dest_gen": "Población general", "mx_dest_aut": "Autoridades y comités locales",
     "mx_dest_agro": "Agricultores y ganaderos", "mx_dest_esc": "Escuelas y centros de salud", "mx_msg": "Mensaje propuesto",
-    "mx_b_wa": "Abrir WhatsApp", "mx_b_sms": "Abrir SMS", "mx_b_radio": "Radio", "mx_b_alt": "Altavoz", "mx_nota_app": "Abrir una aplicación no registra un envío ni confirma entrega.",
+    "m_puente_error": "No se pudo actualizar la selección desde el mapa. Recarga e inténtalo nuevamente.", "mx_b_wa": "Abrir WhatsApp", "mx_b_sms": "Abrir SMS", "mx_b_radio": "Radio", "mx_b_alt": "Altavoz", "mx_nota_app": "Abrir una aplicación no registra un envío ni confirma entrega.",
     "mx_hist_t": "Historial de comunicaciones", "mx_hist_sub": "Registro manual del operador.", "mx_h_hora": "Hora", "mx_h_loc": "Localidad", "mx_h_canal": "Canal", "mx_h_estado": "Estado", "mx_h_emisor": "Emisor",
     "mx_c_wa": "WhatsApp", "mx_c_sms": "SMS", "mx_c_radio": "Radio", "mx_c_alt": "Altavoz", "mx_e_abierto": "Abierto", "mx_e_registrado": "Registrado", "mx_emisor": "Municipalidad", "mx_exp_hist": "Exportar historial",
     "mx_hoy_t": "Seguimiento de hoy", "mx_consultar": "Consultar avisos SENAMHI", "mx_sin_hist": "Aún no hay comunicaciones registradas.", "mx_sin_prio": "No hay localidades con riesgo esta noche.",

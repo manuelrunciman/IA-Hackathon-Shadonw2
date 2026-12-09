@@ -589,7 +589,7 @@ def plantilla(r, idioma):
 
 DIAS = {"es": ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"),
         # nombres de uso común en la zona (préstamos del castellano)
-        "qu": ("Lunis", "Martis", "Mirkulis", "Juywis", "Birnis", "Sábado", "Dumingu")}
+        "qu": ("Lunis", "Martis", "Mirkulis", "Juywis", "Birnis", "Sawadu", "Dumingu")}
 
 
 def fecha_noche(d, idioma="es"):
