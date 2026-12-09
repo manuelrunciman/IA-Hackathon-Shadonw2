@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib.figure import Figure
 
-from . import textos
+from . import estilo, textos
 
 COLOR = {"verde": "#7CB9A4", "ambar": "#EBC46A", "rojo": "#CF7187"}
 ORDEN = {"rojo": 0, "ambar": 1, "verde": 2}
@@ -19,13 +19,25 @@ def ordenar(filas):
 
 
 def texto(filas, noche, idioma, demo=False):
+    """Mensaje para los ciudadanos: quiénes tienen riesgo, desde cuándo y qué hacer."""
     t = textos.T[idioma]
     lineas = [f"*{t['boletin']} · {textos.fecha_noche(noche, idioma)}*"]
     if demo:
         lineas.append("⚠️ " + t["demo_aviso"])
-    for r in ordenar(filas):
-        lineas.append(f"{textos.ICONO[r['nivel']]} {r['lugar']}: {r['tmin_c']} °C ({r['hora_tmin']}) {t[r['nivel']]}")
-    lineas.append(t["no_oficial"])
+    con_riesgo = estilo.prioridad(filas)
+    for nivel in ("rojo", "ambar"):
+        grupo = [r for r in con_riesgo if r["nivel"] == nivel]
+        if not grupo:
+            continue
+        lineas.append(f"\n{textos.ICONO[nivel]} *{t[nivel]}*")
+        lineas += [f"• {r['lugar']}: {r['tmin_c']} °C, {t['desde_corto'].format(h=r['hora_inicio_riesgo'])}" for r in grupo]
+        # la hora más temprana del grupo, para que nadie reciba el consejo tarde
+        h = min((r["hora_inicio_riesgo"] for r in grupo), key=estilo.orden_hora)
+        lineas.append("👉 " + textos.DECISION[idioma][nivel].format(h=h))
+    sin = [r["lugar"] for r in ordenar(filas) if r["nivel"] == "verde"]
+    if sin:
+        lineas.append(f"\n{textos.ICONO['verde']} {t['verde']}: {', '.join(sin)}.")
+    lineas.append("\n" + t["no_oficial"])
     lineas.append(f"{t['f_pronostico']}: Open-Meteo.com (GFS).")
     return "\n".join(lineas)
 
