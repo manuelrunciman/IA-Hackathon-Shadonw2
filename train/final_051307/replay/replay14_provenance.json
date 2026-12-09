@@ -1,0 +1,34 @@
+{
+  "csv_sha256": "ac7f5f79ff400c389ab160a9c289808d09161f9e6f34bd4e13057303bd4ac0d4",
+  "rows": 646800,
+  "source_model_reports": {
+    "v6": "22a2596862dd8353555687add0e4e4f3d974b86d4b98cb89eae24edfcd288d57",
+    "v5": "513864647658f7784ecbe7545d1fe98fd59fd644a61edb5d010cd5d2e3636c74"
+  },
+  "model_counts": {
+    "v6": 24,
+    "v5": 108
+  },
+  "input_sha256": {
+    "P_csv": "1b2f923cf1b0f0b69058f01173b4869cdbf850a6ed5f21dbaa6dee3374cdd59d",
+    "phase_npz": "4e0c5a6213479addaba07f6593596f739e921e7c45784911586390df4eb40c5d",
+    "seq24_npz": "f0513af88bfccb4e4917198887ab66463b0e5984c9326a057ce06ec9697318ce",
+    "v11_npz": "5ff42936d4a7435df2565b5247fe8ae3c2091fa8c398511bc85fc04a7d997ce2",
+    "v12_20s_npz": "fd4b38accd5c30d760b251ca0de18119e0598b000653f053e7ff0a9de101eeb8"
+  },
+  "arrays": {
+    "base14_float32.npy": {
+      "sha256": "4655cf20ad5ab83e3b80f7ce4c0edfbc11d031409e92079e91047c9645904f08",
+      "bytes": 10348928
+    },
+    "correction_v6_base14.npy": {
+      "sha256": "dc54aaec34d5b67f3f7fce354d1f2f89389843927e1c157f5980102496a98361",
+      "bytes": 7761728
+    },
+    "correction_v5_base14.npy": {
+      "sha256": "f736ebb6564806ef60459e0becadbd7d47d5b9e5110b5a7867a47ef393c60a8e",
+      "bytes": 7761728
+    }
+  },
+  "serialized_mismatches": 0
+}

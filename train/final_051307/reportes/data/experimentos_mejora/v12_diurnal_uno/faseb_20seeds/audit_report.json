@@ -1,0 +1,108 @@
+{
+  "outputs": {
+    "blend_v11_5_v12_20s_14_v6Tab65_v5A35.csv": {
+      "sha256": "ac7f5f79ff400c389ab160a9c289808d09161f9e6f34bd4e13057303bd4ac0d4",
+      "rows": 646800,
+      "rh_range": [
+        0.0,
+        100.0
+      ],
+      "maxabsdiff_vs_10s10": {
+        "RH": 1.211000000000002,
+        "T": 0.19700000000000273,
+        "U": 0.47499999999999987,
+        "V": 0.3179999999999996
+      },
+      "signed_mean_global_vs_10s10": {
+        "RH": -0.03004005256648055,
+        "T": -0.00011399196042051623,
+        "U": -0.00010105751391464114,
+        "V": 0.0005840599876313799
+      },
+      "signed_weekly_RH_T_vs_10s10": {
+        "27": {
+          "RH": 0.012883903061224543,
+          "T": 0.0006715731292517396
+        },
+        "28": {
+          "RH": -0.037212485422740735,
+          "T": 0.0007021720116618512
+        },
+        "29": {
+          "RH": -0.0862213483965007,
+          "T": 0.0037745116618076286
+        },
+        "30": {
+          "RH": -0.007763352769679244,
+          "T": -0.0020973323615159746
+        },
+        "31": {
+          "RH": -0.025040807823129042,
+          "T": -0.0040744387755102494
+        }
+      },
+      "border_excess_RH_jump_gt_0_5_vs_10s10": 84,
+      "border_excess_RH_jump_gt_0_5_vs_5s6": 448,
+      "border_max_excess_vs_10s10": 0.8770000000000024,
+      "border_max_excess_vs_5s6": 1.5050000000000026
+    },
+    "blend_v11_5_v12_20s_16_v6Tab65_v5A35.csv": {
+      "sha256": "314f0be7e2d05b82dae0a68604469ba4344e2f86a49779323820346c16e49be4",
+      "rows": 646800,
+      "rh_range": [
+        0.0,
+        100.0
+      ],
+      "maxabsdiff_vs_10s10": {
+        "RH": 1.7729999999999997,
+        "T": 0.2880000000000109,
+        "U": 0.6980000000000004,
+        "V": 0.4630000000000001
+      },
+      "signed_mean_global_vs_10s10": {
+        "RH": -0.04627050247371661,
+        "T": 0.00014281076066804168,
+        "U": 0.0003828138528138799,
+        "V": 0.0008924984539269929
+      },
+      "signed_weekly_RH_T_vs_10s10": {
+        "27": {
+          "RH": 0.015664124149660074,
+          "T": 0.001427687074829988
+        },
+        "28": {
+          "RH": -0.055615670553935743,
+          "T": 0.001220670553935964
+        },
+        "29": {
+          "RH": -0.12689287900874868,
+          "T": 0.00575986151603509
+        },
+        "30": {
+          "RH": -0.012118877551020474,
+          "T": -0.002658913994169054
+        },
+        "31": {
+          "RH": -0.04308655612244861,
+          "T": -0.005684115646258533
+        }
+      },
+      "border_excess_RH_jump_gt_0_5_vs_10s10": 271,
+      "border_excess_RH_jump_gt_0_5_vs_5s6": 638,
+      "border_max_excess_vs_10s10": 1.2519999999999953,
+      "border_max_excess_vs_5s6": 1.8799999999999955
+    }
+  },
+  "reference_10s10": {
+    "path": "data/experimentos_mejora/v12_diurnal_uno/faseb_10seeds/blend_v11_5_v12_10s_10_v6Tab65_v5A35.csv",
+    "sha256": "e6264905c65c218b95efbf18021f73f933f3f98cc5d10c62c999f5a62147d899"
+  },
+  "reference_5s6": {
+    "path": "data/experimentos_mejora/v12_diurnal_uno/blend_v11_6_v12_6_v6Tab65_v5A35.csv",
+    "sha256": "af9c6dad507f465f28aa29a5d8173b333f45b71da20f26ee0abeb6d7f1b68c7a"
+  },
+  "checkpoints_verified": 80,
+  "reproduction_mismatches": 0,
+  "score_note": "Reported scores have no authenticated file association or new test labels.",
+  "border_note": "30 July 21 -> 1 August 00; 31 July has no input rows."
+}
